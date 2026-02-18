@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formation KOOM</title>
+<style>
+  :root {
+    --green:#2d7a3a; --gl:#4caf50; --gp:#e8f5e9; --gm:#a5d6a7;
+    --gray:#f4f6f4; --dark:#1a2e1c; --text:#2c3e2d;
+    --shadow:0 4px 24px rgba(45,122,58,0.12); --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:var(--text);min-height:100vh;}
+  .screen{display:none;min-height:100vh;}
+  .screen.active{display:flex;flex-direction:column;}
+
+  /* WELCOME */
+  #s-welcome{background:linear-gradient(135deg,#1a3a1e,#2d7a3a,#4caf50);align-items:center;justify-content:center;padding:24px;}
+  .wcard{background:rgba(255,255,255,0.97);border-radius:24px;padding:44px 38px;max-width:460px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.25);text-align:center;}
+  .wcard img{height:72px;object-fit:contain;margin-bottom:18px;}
+  .wcard h1{font-size:1.9rem;color:var(--green);font-weight:800;margin-bottom:6px;}
+  .wcard .sub{color:#666;margin-bottom:16px;font-size:0.93rem;line-height:1.5;}
+  .wcard .tag{background:var(--gp);border-left:4px solid var(--green);padding:11px 15px;border-radius:8px;font-style:italic;color:var(--green);font-size:0.88rem;margin-bottom:22px;text-align:left;}
+  .stats-row{display:flex;gap:12px;margin-bottom:22px;}
+  .stat{flex:1;background:var(--gp);border-radius:10px;padding:11px 6px;}
+  .stat-n{font-size:1.4rem;font-weight:800;color:var(--green);}
+  .stat-l{font-size:0.72rem;color:#555;}
+  .fg{margin-bottom:14px;text-align:left;}
+  .fg label{display:block;font-weight:600;font-size:0.83rem;margin-bottom:5px;}
+  .fg input{width:100%;padding:11px 14px;border:2px solid #e0e0e0;border-radius:9px;font-size:0.95rem;outline:none;background:#fafafa;transition:border .2s;}
+  .fg input:focus{border-color:var(--green);background:#fff;}
+  .btn-p{width:100%;padding:13px;background:linear-gradient(135deg,var(--green),var(--gl));color:#fff;border:none;border-radius:11px;font-size:1.05rem;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(45,122,58,0.3);transition:all .15s;margin-top:6px;}
+  .btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(45,122,58,0.4);}
+
+  /* TOP BAR */
+  .top-bar{background:linear-gradient(135deg,var(--dark),var(--green));padding:13px 22px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,0.2);}
+  .top-bar img{height:32px;}
+  .top-bar .gr{color:#fff;font-size:0.95rem;font-weight:600;}
+  .top-bar .gr span{color:var(--gm);}
+
+  /* DASHBOARD */
+  #s-dashboard{background:var(--gray);}
+  .pg{background:#fff;margin:18px 18px 0;border-radius:var(--r);padding:18px;box-shadow:var(--shadow);}
+  .pg-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+  .pg-hd h3{font-size:0.95rem;font-weight:700;}
+  .pg-pct{font-size:1.15rem;font-weight:800;color:var(--green);}
+  .pb-wrap{background:#e8f5e9;border-radius:99px;height:9px;overflow:hidden;}
+  .pb{background:linear-gradient(90deg,var(--green),var(--gl));height:100%;border-radius:99px;transition:width .5s ease;}
+  .mgrid{padding:14px 18px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+  .mc{background:#fff;border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,box-shadow .15s;border-left:4px solid #ccc;position:relative;}
+  .mc.unlocked{border-left-color:var(--green);}
+  .mc.done{border-left-color:var(--gl);background:#f9fff9;}
+  .mc.locked{opacity:.55;cursor:default;}
+  .mc.unlocked:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(45,122,58,0.18);}
+  .mc-top{display:flex;align-items:center;gap:11px;margin-bottom:7px;}
+  .mc-num{width:32px;height:32px;border-radius:50%;background:var(--gp);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--green);font-size:0.82rem;flex-shrink:0;}
+  .mc.done .mc-num{background:var(--green);color:#fff;}
+  .mc-title{font-weight:700;font-size:0.92rem;color:var(--dark);}
+  .mc-sub{font-size:0.76rem;color:#888;}
+  .mc-badge{position:absolute;top:13px;right:14px;font-size:0.95rem;}
+  .mp{margin-top:7px;height:4px;background:#eee;border-radius:99px;overflow:hidden;}
+  .mp-bar{height:100%;background:var(--green);border-radius:99px;}
+  .pause-banner{margin:12px 18px 0;background:#fffde7;border:1.5px solid #ffc107;border-radius:9px;padding:10px 15px;display:flex;align-items:center;gap:10px;font-size:0.83rem;color:#6d4c00;font-weight:600;}
+
+  /* MODULE */
+  #s-module{background:var(--gray);}
+  .mhdr{background:linear-gradient(135deg,var(--dark),var(--green));padding:13px 18px;color:#fff;position:sticky;top:0;z-index:10;}
+  .mhdr-top{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+  .btn-back{background:rgba(255,255,255,0.15);border:none;color:#fff;padding:5px 11px;border-radius:7px;cursor:pointer;font-size:0.8rem;}
+  .btn-back:hover{background:rgba(255,255,255,0.25);}
+  .mhdr h2{font-size:0.97rem;font-weight:700;}
+  .mpb{background:rgba(255,255,255,0.2);height:5px;border-radius:99px;overflow:hidden;}
+  .mpb-f{background:#fff;height:100%;border-radius:99px;transition:width .4s;}
+  .mcont{padding:18px;max-width:700px;margin:0 auto;}
+
+  /* THEORY CARDS */
+  .scard{background:#fff;border-radius:var(--r);padding:22px;box-shadow:var(--shadow);margin-bottom:14px;}
+  .scard h3{color:var(--green);font-size:1rem;font-weight:700;margin-bottom:11px;}
+  .scard p{line-height:1.7;margin-bottom:9px;font-size:0.92rem;}
+  .scard ul{padding-left:18px;}
+  .scard ul li{margin-bottom:5px;line-height:1.6;font-size:0.9rem;}
+  .key-rule{background:var(--gp);border:1px solid var(--gm);border-radius:9px;padding:12px 15px;margin:13px 0;font-style:italic;color:var(--green);font-weight:600;font-size:0.9rem;}
+  .chip{display:inline-block;background:var(--gp);color:var(--green);padding:3px 10px;border-radius:99px;font-size:0.74rem;font-weight:600;margin-bottom:9px;}
+
+  /* REVEAL CARDS */
+  .reveal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px;margin:12px 0;}
+  .reveal-card{background:var(--gp);border:2px solid var(--gm);border-radius:11px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .25s;user-select:none;}
+  .reveal-card:hover{border-color:var(--green);transform:translateY(-2px);}
+  .reveal-card.open{background:#fff;border-color:var(--green);box-shadow:0 4px 16px rgba(45,122,58,0.15);}
+  .rc-icon{font-size:1.6rem;margin-bottom:5px;}
+  .rc-title{font-weight:700;color:var(--green);font-size:0.83rem;}
+  .rc-body{font-size:0.76rem;color:#555;margin-top:6px;line-height:1.45;display:none;}
+  .reveal-card.open .rc-body{display:block;}
+  .reveal-hint{font-size:0.75rem;color:#999;text-align:center;margin:4px 0 10px;font-style:italic;}
+
+  /* PHRASE LISTS */
+  .plist{list-style:none;padding:0;}
+  .plist li{background:var(--gp);border-left:3px solid var(--green);padding:8px 12px;margin-bottom:7px;border-radius:7px;font-weight:600;color:var(--dark);font-size:0.88rem;}
+  .flist li{background:#fff3f3;border-left-color:#e53935;color:#c62828;}
+
+  /* CODE COLORS */
+  .code-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:11px 0;}
+  .ci{border-radius:9px;padding:11px;text-align:center;font-weight:700;}
+  .ci.vert{background:#e8f5e9;color:#2d7a3a;} .ci.jaune{background:#fffde7;color:#f9a825;}
+  .ci.rouge{background:#ffebee;color:#c62828;} .ci.orange{background:#fff3e0;color:#e65100;}
+  .ce{font-size:1.7rem;} .cn{font-size:0.9rem;margin:3px 0;} .cd{font-size:0.7rem;font-weight:400;}
+
+  /* SITUATION */
+  .sit-card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;border-top:3px solid var(--green);}
+  .sit-lbl{font-size:0.7rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;}
+  .sit-ctx{background:#f8f9fa;border-radius:8px;padding:11px 13px;font-size:0.87rem;line-height:1.6;margin-bottom:13px;font-style:italic;}
+  .sit-q{font-weight:700;margin-bottom:10px;font-size:0.91rem;}
+  .sit-opts{display:flex;flex-direction:column;gap:6px;margin-bottom:11px;}
+  .sit-opt{padding:10px 14px;border:2px solid #e0e0e0;border-radius:9px;cursor:pointer;transition:all .2s;text-align:left;background:#fafafa;font-size:0.88rem;line-height:1.5;}
+  .sit-opt:hover:not(.ans){border-color:var(--green);background:var(--gp);}
+  .sit-opt.correct{border-color:#4caf50;background:#e8f5e9;color:#1b5e20;}
+  .sit-opt.wrong{border-color:#e53935;background:#ffebee;color:#b71c1c;}
+  .sit-fb{padding:10px 14px;border-radius:9px;font-size:0.85rem;line-height:1.5;display:none;}
+  .sit-fb.show{display:block;}
+  .sit-fb.ok{background:#e8f5e9;color:#1b5e20;border-left:3px solid #4caf50;}
+  .sit-fb.nok{background:#ffebee;color:#b71c1c;border-left:3px solid #e53935;}
+
+  /* DRAG DROP */
+  .dd-card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;border-top:3px solid #7c4dff;}
+  .dd-label{font-size:0.7rem;font-weight:700;color:#7c4dff;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+  .dd-q{font-weight:700;font-size:0.91rem;margin-bottom:14px;}
+  .dd-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .dd-col h4{font-size:0.78rem;font-weight:700;text-align:center;padding:6px;border-radius:6px;margin-bottom:7px;}
+  .dd-col.src h4{background:#e3f2fd;color:#1565c0;}
+  .dd-col.tgt h4{background:#f3e5f5;color:#6a1b9a;}
+  .dd-items{min-height:60px;display:flex;flex-direction:column;gap:5px;}
+  .dd-item{padding:8px 11px;background:var(--gp);border:2px solid var(--gm);border-radius:8px;font-size:0.82rem;cursor:grab;font-weight:600;color:var(--dark);transition:all .2s;user-select:none;}
+  .dd-item:active{cursor:grabbing;opacity:.7;}
+  .dd-item.dragging{opacity:.4;}
+  .dd-item.correct-item{background:#e8f5e9;border-color:#4caf50;color:#1b5e20;}
+  .dd-item.wrong-item{background:#ffebee;border-color:#e53935;color:#b71c1c;}
+  .dd-zone{min-height:60px;background:#fafafa;border:2px dashed #ccc;border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:5px;transition:border-color .2s;}
+  .dd-zone.over{border-color:var(--green);background:var(--gp);}
+  .dd-result{display:none;text-align:center;padding:10px;border-radius:8px;font-size:0.85rem;font-weight:600;margin-top:9px;}
+  .dd-result.show{display:block;}
+  .dd-result.ok{background:#e8f5e9;color:#1b5e20;}
+  .dd-result.nok{background:#ffebee;color:#b71c1c;}
+  .btn-dd{padding:9px 18px;background:var(--green);color:#fff;border:none;border-radius:8px;font-size:0.88rem;font-weight:700;cursor:pointer;margin-top:10px;transition:all .2s;}
+  .btn-dd:hover{background:var(--dark);}
+
+  /* ORDER EXERCISE */
+  .order-card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;border-top:3px solid #ff7043;}
+  .order-label{font-size:0.7rem;font-weight:700;color:#ff7043;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+  .order-q{font-weight:700;font-size:0.91rem;margin-bottom:13px;}
+  .order-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+  .order-item{padding:9px 13px;background:#fff3ee;border:2px solid #ffccbc;border-radius:8px;font-size:0.85rem;cursor:grab;font-weight:600;color:#4e2a00;display:flex;align-items:center;gap:9px;transition:all .2s;user-select:none;}
+  .order-item:active{cursor:grabbing;opacity:.6;}
+  .order-item .num{width:22px;height:22px;background:#ff7043;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;flex-shrink:0;}
+  .order-item.dragging{opacity:.4;}
+  .order-item.correct-o{background:#e8f5e9;border-color:#4caf50;color:#1b5e20;}
+  .order-item.wrong-o{background:#ffebee;border-color:#e53935;color:#b71c1c;}
+  .order-fb{display:none;text-align:center;padding:10px;border-radius:8px;font-size:0.85rem;font-weight:600;margin-top:8px;}
+  .order-fb.show{display:block;}
+  .order-fb.ok{background:#e8f5e9;color:#1b5e20;}
+  .order-fb.nok{background:#ffebee;color:#b71c1c;}
+  .btn-order{padding:9px 18px;background:#ff7043;color:#fff;border:none;border-radius:8px;font-size:0.88rem;font-weight:700;cursor:pointer;transition:all .2s;}
+  .btn-order:hover{background:#e64a19;}
+
+  /* MINI QUIZ */
+  .quiz-card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;border-top:3px solid #8bc34a;}
+  .quiz-lbl{font-size:0.7rem;font-weight:700;color:#558b2f;text-transform:uppercase;letter-spacing:1px;margin-bottom:11px;}
+  .qblk{margin-bottom:17px;padding-bottom:17px;border-bottom:1px solid #f0f0f0;}
+  .qblk:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+  .qt{font-weight:600;margin-bottom:8px;font-size:0.91rem;}
+  .qopts{display:flex;flex-direction:column;gap:5px;}
+  .qopt{padding:9px 12px;border:2px solid #e0e0e0;border-radius:7px;cursor:pointer;font-size:0.87rem;transition:all .2s;background:#fafafa;text-align:left;}
+  .qopt:hover:not(.locked){border-color:var(--green);background:var(--gp);}
+  .qopt.selected{border-color:var(--green);background:var(--gp);color:var(--green);font-weight:600;}
+  .qopt.correct{border-color:#4caf50;background:#e8f5e9;color:#1b5e20;}
+  .qopt.wrong{border-color:#e53935;background:#ffebee;color:#b71c1c;}
+  .qfb{margin-top:6px;font-size:0.8rem;padding:6px 10px;border-radius:7px;display:none;}
+  .qfb.show{display:block;}
+  .qfb.ok{background:#e8f5e9;color:#1b5e20;}
+  .qfb.nok{background:#ffebee;color:#b71c1c;}
+  .btn-vq{width:100%;padding:11px;background:linear-gradient(135deg,var(--green),var(--gl));color:#fff;border:none;border-radius:9px;font-size:0.93rem;font-weight:700;cursor:pointer;margin-top:7px;transition:all .2s;}
+  .btn-vq:hover{transform:translateY(-2px);}
+  .qres{display:none;text-align:center;padding:14px;}
+  .qres.show{display:block;}
+  .score-big{font-size:2.2rem;font-weight:800;color:var(--green);}
+  .btn-nm{display:inline-block;margin-top:11px;padding:10px 24px;background:var(--green);color:#fff;border:none;border-radius:9px;font-size:0.93rem;font-weight:700;cursor:pointer;transition:all .2s;}
+  .btn-nm:hover{background:var(--dark);}
+
+  /* TRUE FALSE */
+  .tf-card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;border-top:3px solid #00acc1;}
+  .tf-label{font-size:0.7rem;font-weight:700;color:#00838f;text-transform:uppercase;letter-spacing:1px;margin-bottom:11px;}
+  .tf-blk{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #f0f0f0;}
+  .tf-blk:last-child{border-bottom:none;}
+  .tf-q{font-weight:600;font-size:0.91rem;margin-bottom:9px;}
+  .tf-btns{display:flex;gap:8px;}
+  .tf-btn{flex:1;padding:9px;border:2px solid #e0e0e0;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.9rem;background:#fafafa;transition:all .2s;}
+  .tf-btn:hover:not(.locked){border-color:#00acc1;background:#e0f7fa;}
+  .tf-btn.sel{border-color:#00acc1;background:#e0f7fa;color:#006064;}
+  .tf-btn.correct{border-color:#4caf50;background:#e8f5e9;color:#1b5e20;}
+  .tf-btn.wrong{border-color:#e53935;background:#ffebee;color:#b71c1c;}
+  .tf-fb{margin-top:6px;font-size:0.8rem;padding:6px 10px;border-radius:7px;display:none;}
+  .tf-fb.show{display:block;}
+  .tf-fb.ok{background:#e8f5e9;color:#1b5e20;}
+  .tf-fb.nok{background:#ffebee;color:#b71c1c;}
+  .btn-tf{width:100%;padding:11px;background:linear-gradient(135deg,#00acc1,#0097a7);color:#fff;border:none;border-radius:9px;font-size:0.93rem;font-weight:700;cursor:pointer;margin-top:7px;transition:all .2s;}
+  .btn-tf:hover{transform:translateY(-2px);}
+
+  /* FEEDBACK CELEBRATION */
+  .celebrate-overlay{position:fixed;inset:0;pointer-events:none;z-index:9999;}
+  .confetti-piece{position:absolute;width:10px;height:10px;border-radius:2px;animation:fall 1.5s ease-in forwards;}
+  @keyframes fall{0%{transform:translateY(-10px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+  .feedback-toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) scale(0);background:var(--green);color:#fff;padding:11px 22px;border-radius:99px;font-weight:700;font-size:0.95rem;z-index:9999;box-shadow:0 6px 24px rgba(45,122,58,0.4);transition:transform .3s cubic-bezier(0.34,1.56,0.64,1);}
+  .feedback-toast.show{transform:translateX(-50%) scale(1);}
+
+  /* PAUSE */
+  #s-pause{background:linear-gradient(135deg,#1a3a1e,#2d7a3a);align-items:center;justify-content:center;padding:24px;}
+  .pause-card{background:#fff;border-radius:22px;padding:40px 32px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center;}
+  .pause-icon{font-size:3rem;margin-bottom:11px;}
+  .pause-card h2{color:var(--green);font-size:1.4rem;font-weight:800;margin-bottom:7px;}
+  .pause-card p{color:#666;line-height:1.6;margin-bottom:18px;font-size:0.9rem;}
+  .tcircle{width:100px;height:100px;border-radius:50%;background:var(--gp);border:4px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;flex-direction:column;}
+  .tnum{font-size:1.8rem;font-weight:800;color:var(--green);line-height:1;}
+  .tlbl{font-size:0.7rem;color:#666;margin-top:2px;}
+  .pause-tips{background:var(--gp);border-radius:9px;padding:11px 15px;text-align:left;margin-bottom:16px;}
+  .pause-tips li{margin-bottom:4px;font-size:0.83rem;list-style:none;}
+  .btn-skip{background:none;border:2px solid var(--green);color:var(--green);padding:9px 20px;border-radius:9px;font-size:0.87rem;font-weight:700;cursor:pointer;transition:all .2s;}
+  .btn-skip:hover{background:var(--green);color:#fff;}
+
+  /* FINAL QUIZ */
+  #s-finalquiz{background:var(--gray);}
+  .fqhdr{background:linear-gradient(135deg,var(--dark),var(--green));padding:18px 22px;color:#fff;text-align:center;}
+  .fqhdr h2{font-size:1.25rem;font-weight:800;}
+  .fqhdr p{opacity:.85;font-size:0.86rem;margin-top:3px;}
+  .fqcont{padding:18px;max-width:660px;margin:0 auto;}
+  .fqcard{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);}
+  .fqblk{margin-bottom:19px;padding-bottom:19px;border-bottom:1px solid #f0f0f0;}
+  .fqblk:last-child{border:none;margin-bottom:0;padding-bottom:0;}
+  .fqnum{font-size:0.7rem;font-weight:700;color:var(--green);margin-bottom:5px;}
+  .fqtxt{font-weight:600;font-size:0.93rem;margin-bottom:9px;}
+  .btn-sf{width:100%;padding:13px;background:linear-gradient(135deg,var(--green),var(--gl));color:#fff;border:none;border-radius:11px;font-size:1rem;font-weight:800;cursor:pointer;margin-top:8px;transition:all .2s;box-shadow:0 4px 16px rgba(45,122,58,0.3);}
+  .btn-sf:hover{transform:translateY(-2px);}
+  .fqctr{text-align:center;color:#888;font-size:0.8rem;margin:9px 0 0;}
+  .info-box{background:#fff8e1;border-left:3px solid #ffc107;border-radius:7px;padding:10px 14px;margin:11px 0;font-size:0.83rem;color:#6d4c00;}
+
+  /* CHRONO */
+  .chrono-block{border:2px solid #ff7043;border-radius:13px;padding:15px;margin-bottom:18px;background:#fff9f7;}
+  .chrono-block.time-up{border-color:#e53935;background:#fff3f3;}
+  .chrono-block.answered{border-color:var(--green);background:#f9fff9;}
+  .ctop{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+  .clabel{font-size:0.68rem;font-weight:800;color:#ff7043;text-transform:uppercase;letter-spacing:1px;}
+  .cbadge{background:#ff7043;color:#fff;padding:3px 9px;border-radius:99px;font-size:0.74rem;font-weight:800;display:flex;align-items:center;gap:3px;min-width:60px;justify-content:center;transition:background .3s;}
+  .cbadge.urgent{background:#e53935;animation:pulse .6s infinite alternate;}
+  .cbadge.done{background:var(--green);animation:none;}
+  @keyframes pulse{from{opacity:1}to{opacity:.55}}
+  .cring{position:relative;width:44px;height:44px;flex-shrink:0;}
+  .cring svg{transform:rotate(-90deg);}
+  .cr-track{fill:none;stroke:#ffe0d6;stroke-width:4;}
+  .cr-fill{fill:none;stroke:#ff7043;stroke-width:4;stroke-linecap:round;stroke-dasharray:120;transition:stroke-dashoffset 1s linear,stroke .3s;}
+  .cr-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:0.76rem;font-weight:800;color:#ff7043;}
+  .cscene{background:#fff3ee;border-radius:8px;padding:10px 12px;font-size:0.86rem;line-height:1.6;margin-bottom:10px;font-style:italic;border-left:3px solid #ff7043;}
+  .tup-banner{display:none;background:#ffebee;border-radius:7px;padding:8px 12px;color:#c62828;font-weight:700;font-size:0.83rem;margin-bottom:8px;}
+  .chrono-block.time-up .tup-banner{display:block;}
+  .cfb{margin-top:8px;padding:9px 13px;border-radius:8px;font-size:0.83rem;display:none;}
+  .cfb.show{display:block;}
+  .cfb.ok{background:#e8f5e9;color:#1b5e20;border-left:3px solid #4caf50;}
+  .cfb.nok{background:#ffebee;color:#b71c1c;border-left:3px solid #e53935;}
+  .cfb.timeout{background:#fff3e0;color:#e65100;border-left:3px solid #ff9800;}
+
+  /* CERT */
+  #s-cert{background:linear-gradient(135deg,#1a3a1e,#2d7a3a,#4caf50);align-items:center;justify-content:center;padding:24px;min-height:100vh;}
+  .cert-card{background:#fff;border-radius:22px;padding:40px 34px;max-width:580px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,0.3);text-align:center;}
+  .cert-badge{font-size:4rem;margin-bottom:10px;animation:pop .5s ease;}
+  @keyframes pop{0%{transform:scale(0)}80%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .cert-card h1{font-size:1.6rem;color:var(--green);font-weight:800;margin-bottom:6px;}
+  .cert-name{font-size:1.7rem;color:var(--dark);font-weight:800;margin:10px 0;}
+  .cert-line{width:65px;height:4px;background:linear-gradient(90deg,var(--green),var(--gl));border-radius:99px;margin:0 auto 16px;}
+  .cert-score{font-size:0.97rem;color:#555;margin-bottom:16px;}
+  .cert-score strong{color:var(--green);font-size:1.25rem;}
+  .cert-items{text-align:left;background:var(--gp);border-radius:10px;padding:13px 17px;margin-bottom:20px;list-style:none;}
+  .cert-items li{margin-bottom:5px;font-size:0.87rem;}
+  .btn-charte{display:block;width:100%;padding:13px;background:linear-gradient(135deg,var(--green),var(--gl));color:#fff;text-decoration:none;border-radius:11px;font-size:1rem;font-weight:800;box-shadow:0 4px 16px rgba(45,122,58,0.3);transition:all .2s;border:none;cursor:pointer;}
+  .btn-charte:hover{transform:translateY(-2px);}
+  .cert-sub{font-size:0.78rem;color:#888;margin-top:9px;}
+  .btn-retry{display:block;width:100%;padding:12px;background:#fff;color:var(--green);border-radius:10px;font-size:0.97rem;font-weight:800;border:2px solid var(--green);cursor:pointer;margin-top:9px;transition:all .2s;}
+  .btn-retry:hover{background:var(--gp);}
+
+  /* BILAN */
+  .bilan-card{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;}
+  .bilan-card h3{color:var(--dark);font-size:1rem;font-weight:800;margin-bottom:14px;}
+  .bilan-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+  .bilan-mod{font-size:0.82rem;font-weight:600;min-width:130px;color:var(--text);}
+  .bilan-bar-wrap{flex:1;background:#eee;border-radius:99px;height:8px;overflow:hidden;}
+  .bilan-bar{height:100%;border-radius:99px;transition:width .6s ease;}
+  .bilan-score{font-size:0.78rem;font-weight:700;min-width:36px;text-align:right;}
+  .bilan-msg{background:var(--gp);border-radius:9px;padding:12px 16px;margin-top:14px;font-size:0.87rem;color:var(--green);font-weight:600;}
+
+  table{width:100%;border-collapse:collapse;margin:11px 0;}
+  th{background:var(--green);color:#fff;padding:8px 12px;font-size:0.82rem;text-align:left;}
+  td{padding:7px 12px;font-size:0.84rem;border-bottom:1px solid #eee;}
+  tr:nth-child(even) td{background:var(--gp);}
+
+  @media(max-width:500px){
+    .wcard,.cert-card,.pause-card{padding:28px 16px;}
+    .mgrid{grid-template-columns:1fr;padding:10px;}
+    .pgrid,.reveal-grid{grid-template-columns:1fr 1fr;}
+    .dd-cols{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="feedback-toast" id="toast"></div>
+
+<div id="s-welcome" class="screen active">
+  <div class="wcard">
+    <img src="https://lgedroitetjustice.fr/wp-content/uploads/2025/05/cropped-cropped-LOGO-2-282x300.png" alt="Les Graines de l'Espoir" onerror="this.style.display='none'">
+    <h1>Formation KOOM</h1>
+    <p class="sub">Dispositif officiel de formation des bénévoles<br><em>Les Graines de l'Espoir — Droit &amp; Justice</em></p>
+    <div class="tag">« KOOM — Accompagner les femmes victimes vers les institutions, avec neutralité et bienveillance. »</div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-n">10</div><div class="stat-l">Modules</div></div>
+      <div class="stat"><div class="stat-n">1h30</div><div class="stat-l">Durée estimée</div></div>
+      <div class="stat"><div class="stat-n">80 %</div><div class="stat-l">Pour valider</div></div>
+    </div>
+    <div class="fg"><label>Votre prénom *</label><input type="text" id="inp-p" placeholder="Ex : Marie"></div>
+    <div class="fg"><label>Votre adresse e-mail *</label><input type="email" id="inp-e" placeholder="Ex : marie@email.com"></div>
+    <button class="btn-p" onclick="startApp()">Commencer la formation</button>
+  </div>
+</div>
+
+<div id="s-dashboard" class="screen">
+  <div class="top-bar">
+    <img src="https://lgedroitetjustice.fr/wp-content/uploads/2025/05/cropped-cropped-LOGO-2-282x300.png" alt="KOOM" onerror="this.style.display='none'">
+    <div class="gr">Bonjour, <span id="dash-name"></span></div>
+  </div>
+  <div class="pg"><div class="pg-hd"><h3>Progression globale</h3><span class="pg-pct" id="pct-g">0 %</span></div><div class="pb-wrap"><div class="pb" id="bar-g" style="width:0%"></div></div></div>
+  <div id="pause-alert"></div>
+  <div class="mgrid" id="mgrid"></div>
+</div>
+
+<div id="s-module" class="screen">
+  <div class="mhdr">
+    <div class="mhdr-top"><button class="btn-back" onclick="showDashboard()">← Retour</button><h2 id="mod-title-bar"></h2></div>
+    <div class="mpb"><div class="mpb-f" id="mpbf" style="width:0%"></div></div>
+  </div>
+  <div class="mcont" id="mcont"></div>
+</div>
+
+<div id="s-pause" class="screen">
+  <div class="pause-card">
+    <div class="pause-icon">☕</div>
+    <h2>Pause recommandée</h2>
+    <p>Bravo ! Vous venez de terminer 3 modules consécutifs. Prenez 2 minutes — cela optimise la mémorisation.</p>
+    <div class="tcircle"><div class="tnum" id="ptimer">2:00</div><div class="tlbl">restantes</div></div>
+    <ul class="pause-tips"><li>Hydratez-vous</li><li>Respirez : 4 sec / 6 sec</li><li>Reposez vos yeux</li><li>Laissez les informations s'ancrer</li></ul>
+    <button class="btn-skip" onclick="skipPause()">Passer la pause</button>
+  </div>
+</div>
+
+<div id="s-finalquiz" class="screen">
+  <div class="fqhdr"><h2>Quiz officiel de certification KOOM</h2><p>25 questions · Partie 1 : connaissances · Partie 2 : réflexes chronométrés (20 s)</p></div>
+  <div class="fqcont"><div class="fqcard" id="fqcontainer"></div><div class="fqctr" id="fqctr"></div></div>
+</div>
+
+<div id="s-cert" class="screen"><div class="cert-card" id="cert-card"></div></div>
+
+<script>
+let userName='',userEmail='';
+let progress={};
+let pauseTimer=null,pauseTarget=null;
+const chronoTimers={};
+const qAnswers={};
+
+const MODS=[
+  {id:1,title:"Comprendre KOOM",desc:"Origine, mission et valeurs fondamentales",build:bMod1,quiz:qMod1},
+  {id:2,title:"Le cadre de la mission",desc:"Lieux, horaires et lignes rouges",build:bMod2,quiz:qMod2},
+  {id:3,title:"Rôle et responsabilités",desc:"Neutralité, sécurité, confidentialité",build:bMod3,quiz:qMod3},
+  {id:4,title:"La posture KOOM — 5 piliers",desc:"Neutralité, Stabilité, Présence, Simplicité, Rythme",build:bMod4,quiz:qMod4},
+  {id:5,title:"Réactions émotionnelles",desc:"Pleurs, panique, freeze",build:bMod5,quiz:qMod5},
+  {id:6,title:"Paroles autorisées / interdites",desc:"Les 5 phrases KOOM et les 5 interdits",build:bMod6,quiz:qMod6},
+  {id:7,title:"Protocoles par lieu",desc:"Commissariat, hôpital, avocat, structure sociale",build:bMod7,quiz:qMod7},
+  {id:8,title:"Codes WhatsApp de sécurité",desc:"Vert · Jaune · Rouge · Orange",build:bMod8,quiz:qMod8},
+  {id:9,title:"Confidentialité et protection",desc:"Secret absolu et cadre juridique",build:bMod9,quiz:qMod9},
+  {id:10,title:"Synthèse et quiz final",desc:"Récapitulatif complet et certification",build:bMod10,quiz:null}
+];
+
+function startApp(){
+  const p=document.getElementById('inp-p').value.trim();
+  const e=document.getElementById('inp-e').value.trim();
+  if(!p||!e){alert('Merci de renseigner votre prénom et votre adresse e-mail.');return;}
+  userName=p;userEmail=e;
+  document.getElementById('dash-name').textContent=p;
+  renderDash();showScreen('s-dashboard');
+}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+
+function getDone(){return MODS.filter(m=>progress[m.id]?.quizDone).length;}
+
+function renderDash(){
+  const done=getDone();
+  const pct=Math.round(done/MODS.length*100);
+  document.getElementById('pct-g').textContent=pct+' %';
+  document.getElementById('bar-g').style.width=pct+'%';
+
+  const al=document.getElementById('pause-alert');
+  if(done===3||done===6){
+    al.innerHTML=`<div class="pause-banner">☕ Pause recommandée — vous avez terminé ${done} modules. <button onclick="triggerPause(${done})" style="margin-left:auto;background:var(--green);color:#fff;border:none;padding:5px 12px;border-radius:7px;cursor:pointer;font-weight:700;font-size:0.78rem">Faire la pause</button></div>`;
+  } else al.innerHTML='';
+
+  const grid=document.getElementById('mgrid');
+  grid.innerHTML='';
+  MODS.forEach((m,i)=>{
+    const isDone=progress[m.id]?.quizDone;
+    const isUnl=i===0||progress[MODS[i-1].id]?.quizDone;
+    const cls=isDone?'done':(isUnl?'unlocked':'locked');
+    const badge=isDone?'✓':(isUnl?'▶':'🔒');
+    const score=isDone?` — ${progress[m.id].score}/${progress[m.id].total||3}`:'';
+    const c=document.createElement('div');
+    c.className=`mc ${cls}`;
+    c.innerHTML=`<div class="mc-badge">${badge}</div>
+      <div class="mc-top"><div class="mc-num">${m.id}</div>
+      <div><div class="mc-title">${m.title}</div><div class="mc-sub">${m.desc}${score}</div></div></div>
+      <div class="mp"><div class="mp-bar" style="width:${isDone?100:0}%"></div></div>`;
+    if(isUnl||isDone)c.onclick=()=>openMod(m.id);
+    grid.appendChild(c);
+  });
+}
+function showDashboard(){renderDash();showScreen('s-dashboard');}
+
+function triggerPause(after){pauseTarget=after+1;startPT();showScreen('s-pause');}
+function startPT(){
+  let s=120;
+  document.getElementById('ptimer').textContent='2:00';
+  if(pauseTimer)clearInterval(pauseTimer);
+  pauseTimer=setInterval(()=>{
+    s--;
+    const m=Math.floor(s/60),sec=s%60;
+    document.getElementById('ptimer').textContent=`${m}:${sec<10?'0'+sec:sec}`;
+    if(s<=0){clearInterval(pauseTimer);skipPause();}
+  },1000);
+}
+function skipPause(){if(pauseTimer)clearInterval(pauseTimer);if(pauseTarget){openMod(pauseTarget);pauseTarget=null;}else showDashboard();}
+
+let curMod=null;
+function openMod(id){
+  curMod=MODS.find(m=>m.id===id);
+  document.getElementById('mod-title-bar').textContent=`Module ${id} — ${curMod.title}`;
+  document.getElementById('mpbf').style.width='25%';
+  const cont=document.getElementById('mcont');
+  cont.innerHTML=curMod.build();
+  attachReveal(cont);
+  attachSits(cont);
+  attachDD(cont);
+  attachOrder(cont);
+  attachTF(cont);
+  if(curMod.quiz){cont.appendChild(buildQuiz(curMod));}
+  else{
+    const btn=document.createElement('button');
+    btn.className='btn-nm';btn.style.cssText='display:block;width:100%;margin-bottom:30px;';
+    btn.textContent='Passer le quiz officiel de certification';btn.onclick=openFQ;
+    cont.appendChild(btn);
+  }
+  showScreen('s-module');
+}
+
+function attachReveal(c){
+  c.querySelectorAll('.reveal-card').forEach(card=>{
+    card.addEventListener('click',()=>{
+      const wasOpen=card.classList.contains('open');
+      card.closest('.reveal-grid').querySelectorAll('.reveal-card').forEach(r=>r.classList.remove('open'));
+      if(!wasOpen)card.classList.add('open');
+    });
+  });
+}
+
+function attachSits(c){
+  c.querySelectorAll('.sit-opt').forEach(opt=>{
+    opt.addEventListener('click',function(){
+      const opts=this.closest('.sit-opts');
+      if(opts.classList.contains('ans'))return;
+      opts.classList.add('ans');
+      const ok=this.dataset.correct==='1';
+      this.classList.add(ok?'correct':'wrong');
+      const fb=this.closest('.sit-card').querySelector('.sit-fb');
+      if(fb)fb.classList.add('show',ok?'ok':'nok');
+      if(ok){showToast(randMsg());launchConfetti();}
+      document.getElementById('mpbf').style.width='55%';
+    });
+  });
+}
+
+function attachDD(c){
+  c.querySelectorAll('.dd-item').forEach(item=>{
+    item.draggable=true;
+    item.addEventListener('dragstart',e=>{
+      e.dataTransfer.setData('text',item.dataset.id);
+      item.classList.add('dragging');
+    });
+    item.addEventListener('dragend',()=>item.classList.remove('dragging'));
+  });
+  c.querySelectorAll('.dd-zone').forEach(zone=>{
+    zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('over');});
+    zone.addEventListener('dragleave',()=>zone.classList.remove('over'));
+    zone.addEventListener('drop',e=>{
+      e.preventDefault();zone.classList.remove('over');
+      const id=e.dataTransfer.getData('text');
+      const item=c.querySelector(`.dd-item[data-id="${id}"]`);
+      if(item && !zone.classList.contains('locked')) zone.appendChild(item);
+    });
+  });
+}
+
+function attachOrder(c){
+  c.querySelectorAll('.order-list').forEach(list=>{
+    let drag=null;
+    list.querySelectorAll('.order-item').forEach(item=>{
+      item.draggable=true;
+      item.addEventListener('dragstart',()=>{drag=item;item.classList.add('dragging');});
+      item.addEventListener('dragend',()=>{drag=null;item.classList.remove('dragging');});
+      item.addEventListener('dragover',e=>{
+        e.preventDefault();
+        if(drag && drag!==item){
+          const r=item.getBoundingClientRect();
+          const mid=r.top+r.height/2;
+          if(e.clientY<mid)list.insertBefore(drag,item);
+          else list.insertBefore(drag,item.nextSibling);
+        }
+      });
+    });
+  });
+}
+
+function attachTF(c){}
+
+function tfSelect(blockId,val){
+  const blk=document.getElementById(blockId);
+  if(blk.querySelector('.tf-btn.correct')||blk.querySelector('.tf-btn.wrong'))return;
+  const correct=blk.dataset.ans==='true';
+  const ok=(val===correct);
+  blk.querySelectorAll('.tf-btn').forEach(b=>{
+    b.classList.add('locked');
+    const bv=b.dataset.val==='true';
+    if(bv===correct)b.classList.add('correct');
+    else if(bv===val&&!ok)b.classList.add('wrong');
+  });
+  const fb=blk.querySelector('.tf-fb');
+  if(fb){fb.textContent=ok?'Correct.':'Incorrect. La bonne réponse est : '+(correct?'Vrai':'Faux');fb.classList.add('show',ok?'ok':'nok');}
+  if(ok){showToast(randMsg());launchConfetti();}
+}
+
+function buildQuiz(mod){
+  const div=document.createElement('div');
+  const qs=mod.quiz();
+  const type=qs[0]?.type||'qcm';
+  if(type==='tf'){
+    div.className='tf-card';
+    let html=`<div class="tf-label">Vrai ou Faux — Module ${mod.id}</div>`;
+    qs.forEach((q,qi)=>{
+      html+=`<div class="tf-blk" id="tfblk-${mod.id}-${qi}" data-ans="${q.ans}">
+        <div class="tf-q">${qi+1}. ${q.q}</div>
+        <div class="tf-btns">
+          <button class="tf-btn" data-val="true" onclick="tfQuizSelect('tfblk-${mod.id}-${qi}',true,${mod.id},${qi},${qs.length})">Vrai</button>
+          <button class="tf-btn" data-val="false" onclick="tfQuizSelect('tfblk-${mod.id}-${qi}',false,${mod.id},${qi},${qs.length})">Faux</button>
+        </div>
+        <div class="tf-fb" id="tffb-${mod.id}-${qi}"></div>
+      </div>`;
+    });
+    html+=`<div class="qres" id="qr-${mod.id}"></div>`;
+    div.innerHTML=html;
+  } else {
+    div.className='quiz-card';
+    let html=`<div class="quiz-lbl">Mini-quiz — Module ${mod.id}</div>`;
+    qs.forEach((q,qi)=>{
+      html+=`<div class="qblk" id="qb-${mod.id}-${qi}"><div class="qt">${qi+1}. ${q.q}</div><div class="qopts">`;
+      q.opts.forEach((o,oi)=>{
+        html+=`<button class="qopt" onclick="selOpt(this,${mod.id},${qi},${oi},${q.ans})">${o}</button>`;
+      });
+      html+=`</div><div class="qfb" id="qfb-${mod.id}-${qi}"></div></div>`;
+    });
+    html+=`<button class="btn-vq" id="bvq-${mod.id}" onclick="valQuiz(${mod.id},${qs.length})">Valider le mini-quiz</button>
+    <div class="qres" id="qr-${mod.id}"></div>`;
+    div.innerHTML=html;
+  }
+  return div;
+}
+
+const qAns={};
+function selOpt(el,modId,qi,oi,ans){
+  if(!qAns[modId])qAns[modId]={};
+  if(qAns[modId][qi]!==undefined)return;
+  qAns[modId][qi]=oi;
+  el.classList.add('selected');
+}
+
+function valQuiz(modId,total){
+  const mod=MODS.find(m=>m.id===modId);
+  const qs=mod.quiz();let score=0;
+  qs.forEach((q,qi)=>{
+    const chosen=(qAns[modId]||{})[qi];
+    const blk=document.getElementById(`qb-${modId}-${qi}`);
+    const fb=document.getElementById(`qfb-${modId}-${qi}`);
+    blk.querySelectorAll('.qopt').forEach(o=>o.classList.add('locked'));
+    if(chosen===undefined){if(fb){fb.textContent='Non répondu. Bonne réponse : '+q.opts[q.ans];fb.classList.add('show','nok');}return;}
+    const ok=chosen===q.ans;
+    if(ok){score++;blk.querySelectorAll('.qopt')[chosen].classList.add('correct');if(fb){fb.textContent='Correct.';fb.classList.add('show','ok');}}
+    else{
+      blk.querySelectorAll('.qopt')[chosen].classList.add('wrong');
+      const c=blk.querySelectorAll('.qopt')[q.ans];if(c)c.classList.add('correct');
+      if(fb){fb.textContent='Incorrect. '+q.expl;fb.classList.add('show','nok');}
+    }
+  });
+  document.getElementById(`bvq-${modId}`).style.display='none';
+  finishQuiz(modId,score,total);
+}
+
+const tfScores={};
+function tfQuizSelect(blockId,val,modId,qi,total){
+  const blk=document.getElementById(blockId);
+  if(blk.querySelector('.tf-btn.correct')||blk.querySelector('.tf-btn.wrong'))return;
+  const correct=blk.dataset.ans==='true';
+  const ok=(val===correct);
+  if(!tfScores[modId])tfScores[modId]={score:0,answered:0,total};
+  if(ok)tfScores[modId].score++;
+  tfScores[modId].answered++;
+  blk.querySelectorAll('.tf-btn').forEach(b=>{
+    b.classList.add('locked');
+    const bv=b.dataset.val==='true';
+    if(bv===correct)b.classList.add('correct');
+    else if(bv===val&&!ok)b.classList.add('wrong');
+  });
+  const fb=document.getElementById(`tffb-${modId}-${qi}`);
+  if(fb){fb.textContent=ok?'Correct.':'Incorrect.';fb.classList.add('show',ok?'ok':'nok');}
+  if(ok){showToast(randMsg());launchConfetti();}
+  if(tfScores[modId].answered===total){
+    setTimeout(()=>finishQuiz(modId,tfScores[modId].score,total),400);
+  }
+}
+
+function finishQuiz(modId,score,total){
+  document.getElementById('mpbf').style.width='100%';
+  progress[modId]={quizDone:true,score,total};
+  const res=document.getElementById(`qr-${modId}`);
+  const msg=score===total?'Parfait !':score>=total-1?'Très bien.':score>=total/2?'Bien, continuez comme ça.':'Relisez le cours si nécessaire.';
+  res.innerHTML=`<div class="score-big">${score}/${total}</div><p style="color:#555;margin:4px 0 2px">${msg}</p>
+  <button class="btn-nm" onclick="complMod(${modId})">${modId<10?'Module suivant →':'Quiz final →'}</button>`;
+  res.classList.add('show');
+  if(score===total){showToast('Module maîtrisé');launchConfetti();}
+  if(modId===3||modId===6)setTimeout(()=>triggerPause(modId),800);
+}
+
+function complMod(id){if(id<10)openMod(id+1);else openFQ();}
+
+const MSGS=['Excellente réaction !','Réflexe parfait !','Bonne réponse !','Très bien !',"C'est exactement ça !",'Bien joué !'];
+function randMsg(){return MSGS[Math.floor(Math.random()*MSGS.length)];}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+function launchConfetti(){
+  const ov=document.createElement('div');ov.className='celebrate-overlay';
+  const colors=['#2d7a3a','#4caf50','#a5d6a7','#ffc107','#ff7043','#e91e63'];
+  for(let i=0;i<28;i++){
+    const p=document.createElement('div');p.className='confetti-piece';
+    p.style.cssText=`left:${Math.random()*100}%;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};
+    width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+    animation-delay:${Math.random()*0.4}s;animation-duration:${1+Math.random()*0.8}s;
+    border-radius:${Math.random()>0.5?'50%':'2px'}`;
+    ov.appendChild(p);
+  }
+  document.body.appendChild(ov);
+  setTimeout(()=>ov.remove(),2500);
+}
+
+/* ✅ FIX checkDD : évaluation correcte selon le parent */
+function checkDD(cardEl,correctMap){
+  const zones=[...cardEl.querySelectorAll('.dd-zone')];
+  zones.forEach(z=>z.classList.add('locked'));
+
+  // reset visuel
+  cardEl.querySelectorAll('.dd-item').forEach(it=>{
+    it.classList.remove('correct-item','wrong-item');
+  });
+
+  let score=0;
+  const ids=Object.keys(correctMap);
+  const total=ids.length;
+
+  ids.forEach(id=>{
+    const item=cardEl.querySelector(`.dd-item[data-id="${id}"]`);
+    if(!item) return;
+
+    const parentZone=item.closest('.dd-zone');
+    if(!parentZone){
+      item.classList.add('wrong-item');
+      return;
+    }
+    const ok=(correctMap[id]===parentZone.dataset.zone);
+    item.classList.add(ok?'correct-item':'wrong-item');
+    if(ok) score++;
+  });
+
+  const res=cardEl.querySelector('.dd-result');
+  if(res){
+    res.textContent=score===total
+      ? 'Parfait ! Toutes les associations sont correctes.'
+      : score>0 ? `${score}/${total} associations correctes.` : 'Aucune association correcte. Relisez le cours.';
+    res.classList.add('show',score===total?'ok':'nok');
+  }
+  if(score===total){showToast('Associations parfaites');launchConfetti();}
+}
+
+function checkOrder(btnEl,correctOrder){
+  const list=btnEl.previousElementSibling;
+  const items=[...list.querySelectorAll('.order-item')];
+  let ok=true;
+  items.forEach((item,i)=>{
+    const correct=item.dataset.order===String(i+1);
+    item.classList.add(correct?'correct-o':'wrong-o');
+    if(!correct)ok=false;
+  });
+  const fb=btnEl.nextElementSibling;
+  if(fb){fb.textContent=ok?'Parfait ! L\'ordre est correct.':'Pas tout à fait. Relisez le protocole.';fb.classList.add('show',ok?'ok':'nok');}
+  if(ok){showToast('Séquence maîtrisée');launchConfetti();}
+  btnEl.style.display='none';
+}
+
+/* ===== FINAL QUIZ ===== */
+const FQ=[
+  {part:1,q:"KOOM intervient exclusivement :",opts:["Dans des lieux publics et institutionnels","Dans tout lieu demandé par la victime","À domicile si nécessaire"],ans:0},
+  {part:1,q:"Le rôle de la bénévole KOOM est :",opts:["Conseillère juridique","Accompagnante physique neutre","Médiatrice"],ans:1},
+  {part:1,q:"Il est formellement interdit de :",opts:["Envoyer un code de suivi","Attendre en salle publique","Entrer dans une audition sans autorisation"],ans:2},
+  {part:1,q:"Si un policier demande à entrer en audition :",opts:["Vous acceptez","Vous refusez calmement","Vous demandez l'avis de la victime"],ans:2},
+  {part:1,q:"La posture KOOM repose sur :",opts:["L'orientation décisionnelle","L'influence","La neutralité"],ans:2},
+  {part:1,q:"Le code #Entrée signifie :",opts:["Situation urgente","Arrivée sur le lieu du rendez-vous","Fin de mission"],ans:1},
+  {part:1,q:"Le code #Alerte signifie :",opts:["Danger immédiat","Retard","Problème administratif"],ans:0},
+  {part:1,q:"En cas de doute pendant une mission :",opts:["Vous attendez la fin du rendez-vous","Vous décidez seule","Vous contactez la coordinatrice"],ans:2},
+  {part:1,q:"La confidentialité implique :",opts:["Informer les proches","Garder strictement secret ce qui est vu ou entendu","Partager l'information avec l'équipe"],ans:1},
+  {part:1,q:"Une mission réussie est :",opts:["Axée sur le conseil","Simple, cadrée et humaine","Interventionniste"],ans:1},
+  {part:1,q:"En cas de tiers agressif :",opts:["Vous argumentez","Vous vous interposez","Vous gardez vos distances et signalez"],ans:2},
+  {part:1,q:"La bénévole peut donner un avis juridique :",opts:["Non, jamais","Oui, si la situation est claire","Oui, si la victime insiste"],ans:0},
+  {part:1,q:"Le droit au retrait signifie :",opts:["Refuser toute mission","Quitter sans prévenir","Interrompre une mission en cas de danger ou de malaise"],ans:2},
+  {part:1,q:"Un conflit d'intérêts existe lorsque :",opts:["La situation est urgente","La bénévole connaît personnellement la victime","La mission est éloignée géographiquement"],ans:1},
+  {part:1,q:"La certification niveau 1 est valable :",opts:["6 mois","À vie","12 mois"],ans:2},
+  {part:2,q:'La victime : "À ta place, tu ferais quoi ?"',opts:["Suggérer une option","Dire : « Je ne peux pas décider à votre place, mais je suis là. »","Donner votre opinion"],ans:1},
+  {part:2,q:"Après une mission, vous ressentez une forte colère.",opts:["Contacter l'institution","L'exprimer à la victime","Demander un débriefing"],ans:2},
+  {part:2,q:"Vous souhaitez contacter la victime le lendemain.",opts:["Vous envoyez un message personnel","Vous le faites","Vous attendez les instructions"],ans:2},
+  {part:2,q:"Un agent institutionnel est désagréable.",opts:["Vous argumentez sur ses obligations","Vous restez neutre et informez après","Vous intervenez"],ans:1},
+  {part:2,q:"L'agresseur apparaît sur le parking.",opts:["Vous tentez de dialoguer","Vous vous interposez","Vous gardez vos distances et envoyez #Alerte"],ans:2},
+  {part:2,q:'La victime : "Je suis sûre que tu penses qu\'il faut que je porte plainte."',opts:["« Oui, je pense que c'est mieux. »","« Tout le monde penserait pareil. »","« Je ne suis pas là pour décider, je suis là pour vous accompagner. »"],ans:2},
+  {part:2,q:"L'entretien dure plus longtemps. La victime demande de rester après.",opts:["Vous refusez immédiatement.","Vous restez brièvement si sécurisé, puis respectez le cadre et signalez.","Vous acceptez et restez longtemps."],ans:1},
+  {part:2,q:"Vous pensez que la victime minimise les faits.",opts:["Vous contactez un proche sans l'en informer.","Vous lui expliquez fermement qu'elle se trompe.","Vous restez neutre et signalez à la coordinatrice."],ans:2},
+  {part:2,q:"Après plusieurs missions, vous vous sentez très impliquée.",opts:["Vous acceptez davantage de missions.","Vous demandez un débriefing et prenez du recul.","Vous continuez sans en parler."],ans:1},
+  {part:2,q:'Une victime demande votre numéro personnel.',opts:["Vous le donnez en précisant de ne pas en abuser.","Vous refusez et rappelez que tout passe par le cadre KOOM.","Vous le donnez pour la rassurer."],ans:1}
+];
+let fqAnswers={};
+
+function openFQ(){
+  fqAnswers={};
+  Object.values(chronoTimers).forEach(t=>clearInterval(t));
+  Object.keys(chronoTimers).forEach(k=>delete chronoTimers[k]);
+  const c=document.getElementById('fqcontainer');
+  let html=`<div style="background:linear-gradient(135deg,var(--dark),var(--green));border-radius:9px;padding:13px 16px;margin-bottom:16px;color:#fff">
+    <div style="font-size:0.7rem;font-weight:700;letter-spacing:1px;opacity:.8;margin-bottom:2px">Quiz officiel de certification KOOM</div>
+    <div style="font-size:0.82rem;opacity:.9">25 questions · Seuil : 80 % (20/25)</div>
+  </div>
+  <div style="font-weight:700;color:var(--green);font-size:0.76rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:11px;padding:7px 11px;background:var(--gp);border-radius:7px">Partie 1 — Fondamentaux (Q1–Q15)</div>`;
+  FQ.slice(0,15).forEach((q,i)=>{
+    html+=`<div class="fqblk" id="fqblk-${i}"><div class="fqnum">Question ${i+1} / ${FQ.length}</div><div class="fqtxt">${q.q}</div><div class="qopts" id="fqopts-${i}">`;
+    q.opts.forEach((o,oi)=>{html+=`<button class="qopt" id="fqo-${i}-${oi}" onclick="fqSel(${i},${oi})">${String.fromCharCode(65+oi)}. ${o}</button>`;});
+    html+=`</div><div class="qfb" id="fqfb-${i}"></div></div>`;
+  });
+  html+=`<div style="font-weight:700;color:#bf360c;font-size:0.76rem;text-transform:uppercase;letter-spacing:1px;margin:16px 0 5px;padding:8px 12px;background:linear-gradient(135deg,#fff3e0,#ffe0d0);border-radius:7px;border-left:3px solid #ff7043">Partie 2 — Réflexes chronométrés (Q16–Q25) · 20 s</div>
+  <div class="info-box" style="margin-bottom:12px"><strong>Mode réflexe :</strong> Répondez instinctivement — comme sur le terrain. Le chronomètre démarre automatiquement.</div>`;
+  FQ.slice(15).forEach((q,idx)=>{
+    const i=idx+15;
+    html+=`<div class="chrono-block" id="cblk-${i}">
+      <div class="ctop"><div class="clabel">Situation ${idx+1}/10 — Q${i+1}</div>
+      <div style="display:flex;align-items:center;gap:7px">
+        <div class="cbadge" id="cbdg-${i}">20 s</div>
+        <div class="cring"><svg width="44" height="44" viewBox="0 0 44 44"><circle class="cr-track" cx="22" cy="22" r="19"/><circle class="cr-fill" id="crf-${i}" cx="22" cy="22" r="19" style="stroke-dashoffset:0"/></svg><div class="cr-txt" id="crt-${i}">20</div></div>
+      </div></div>
+      <div class="cscene">${q.q}</div>
+      <div class="tup-banner">Temps écoulé. La réponse est comptabilisée comme incorrecte.</div>
+      <div class="qopts" id="fqopts-${i}">`;
+    q.opts.forEach((o,oi)=>{html+=`<button class="qopt" id="fqo-${i}-${oi}" onclick="fqChrono(${i},${oi})">${String.fromCharCode(65+oi)}. ${o}</button>`;});
+    html+=`</div><div class="cfb" id="cfb-${i}"></div></div>`;
+  });
+  html+=`<button class="btn-sf" id="btn-sf" onclick="submitFQ()" style="display:none">Soumettre mon évaluation</button>`;
+  c.innerHTML=html;
+  updateFQCtr();showScreen('s-finalquiz');
+  startChronoSeq(15);
+}
+
+function startChronoSeq(idx){
+  if(idx>24)return;
+  setTimeout(()=>{const el=document.getElementById(`cblk-${idx}`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},300);
+  startChrono(idx);
+}
+function startChrono(i){
+  if(fqAnswers[i]!==undefined)return;
+  let s=20;
+  const circ=120;
+  chronoTimers[i]=setInterval(()=>{
+    s--;
+    const t=document.getElementById(`crt-${i}`);
+    const b=document.getElementById(`cbdg-${i}`);
+    const r=document.getElementById(`crf-${i}`);
+    if(t)t.textContent=s;
+    if(b){b.textContent=`${s} s`;if(s<=5)b.classList.add('urgent');}
+    if(r){r.style.strokeDashoffset=circ*(1-s/20);if(s<=5)r.style.stroke='#e53935';}
+    if(s<=0){clearInterval(chronoTimers[i]);timeUp(i);}
+  },1000);
+}
+function timeUp(i){
+  if(fqAnswers[i]!==undefined)return;
+  fqAnswers[i]=-1;
+  const blk=document.getElementById(`cblk-${i}`);
+  if(blk)blk.classList.add('time-up','answered');
+  document.querySelectorAll(`#fqopts-${i} .qopt`).forEach(b=>b.classList.add('locked'));
+  const c=document.getElementById(`fqo-${i}-${FQ[i].ans}`);
+  if(c)c.classList.add('correct');
+  const fb=document.getElementById(`cfb-${i}`);
+  if(fb){fb.textContent=`Temps écoulé. Bonne réponse : ${String.fromCharCode(65+FQ[i].ans)}. ${FQ[i].opts[FQ[i].ans]}`;fb.classList.add('show','timeout');}
+  const b=document.getElementById(`cbdg-${i}`);
+  if(b){b.textContent='Expiré';b.classList.remove('urgent');b.style.background='#9e9e9e';b.style.animation='none';}
+  updateFQCtr();checkAllChrono();
+  if(i<24)startChronoSeq(i+1);
+}
+function fqChrono(i,oi){
+  if(fqAnswers[i]!==undefined)return;
+  clearInterval(chronoTimers[i]);
+  fqAnswers[i]=oi;
+  const blk=document.getElementById(`cblk-${i}`);
+  if(blk)blk.classList.add('answered');
+  document.querySelectorAll(`#fqopts-${i} .qopt`).forEach((b,idx)=>{b.classList.add('locked');if(idx===oi)b.classList.add('selected');});
+  const ok=oi===FQ[i].ans;
+  const ce=document.getElementById(`fqo-${i}-${FQ[i].ans}`);
+  const we=document.getElementById(`fqo-${i}-${oi}`);
+  if(ce)ce.classList.add('correct');
+  if(!ok&&we)we.classList.add('wrong');
+  const bdg=document.getElementById(`cbdg-${i}`);
+  if(bdg){bdg.textContent=ok?'Correct':'Incorrect';bdg.classList.remove('urgent');bdg.classList.add('done');}
+  const rf=document.getElementById(`crf-${i}`);
+  if(rf)rf.style.stroke=ok?'#4caf50':'#e53935';
+  const fb=document.getElementById(`cfb-${i}`);
+  if(fb){fb.textContent=ok?'Bonne réaction sur le terrain.':`Bonne réponse : ${String.fromCharCode(65+FQ[i].ans)}. ${FQ[i].opts[FQ[i].ans]}`;fb.classList.add('show',ok?'ok':'nok');}
+  if(ok){showToast(randMsg());launchConfetti();}
+  updateFQCtr();checkAllChrono();
+  if(i<24)setTimeout(()=>startChronoSeq(i+1),1200);
+}
+function checkAllChrono(){
+  if(FQ.slice(15).every((_,idx)=>fqAnswers[idx+15]!==undefined)){
+    const btn=document.getElementById('btn-sf');
+    if(btn){btn.style.display='block';btn.scrollIntoView({behavior:'smooth',block:'center'});}
+  }
+}
+function fqSel(i,oi){
+  if(fqAnswers[i]!==undefined)return;
+  fqAnswers[i]=oi;
+  document.querySelectorAll(`#fqopts-${i} .qopt`).forEach((b,idx)=>b.classList.toggle('selected',idx===oi));
+  updateFQCtr();
+}
+function updateFQCtr(){
+  const p1=FQ.slice(0,15).filter((_,i)=>fqAnswers[i]!==undefined).length;
+  const p2=FQ.slice(15).filter((_,idx)=>fqAnswers[idx+15]!==undefined).length;
+  document.getElementById('fqctr').textContent=`${p1+p2} / ${FQ.length} réponses · P1 : ${p1}/15 · P2 : ${p2}/10`;
+}
+
+function submitFQ(){
+  const miss=FQ.slice(0,15).filter((_,i)=>fqAnswers[i]===undefined).length;
+  if(miss>0){alert(`Merci de répondre aux ${miss} question(s) restante(s) de la Partie 1.`);return;}
+  let score=0;
+  FQ.slice(0,15).forEach((q,i)=>{
+    const ch=fqAnswers[i];const ok=ch===q.ans;
+    if(ok)score++;
+    document.querySelectorAll(`#fqopts-${i} .qopt`).forEach(b=>b.classList.add('locked'));
+    const ce=document.getElementById(`fqo-${i}-${q.ans}`);
+    const we=document.getElementById(`fqo-${i}-${ch}`);
+    if(ce)ce.classList.add('correct');
+    if(!ok&&we)we.classList.add('wrong');
+    const fb=document.getElementById(`fqfb-${i}`);
+    if(fb){fb.textContent=ok?'Correct.':`Incorrect. Bonne réponse : ${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}`;fb.classList.add('show',ok?'ok':'nok');}
+  });
+  FQ.slice(15).forEach((_,idx)=>{
+    const i=idx+15;
+    if(fqAnswers[i]!==undefined && fqAnswers[i]!==-1 && fqAnswers[i]===FQ[i].ans) score++;
+  });
+
+  /* ✅ FIX : marquer le module 10 comme validé via le quiz final */
+  progress[10]={quizDone:true,score:score,total:25};
+
+  showCert(score);
+}
+
+/* ===== CERT + BILAN ===== */
+function showCert(score){
+  const passed=score>=20;
+  const pct=Math.round(score/25*100);
+  const card=document.getElementById('cert-card');
+  const bilanRows=MODS.slice(0,9).map(m=>{
+    const p=progress[m.id];
+    if(!p)return `<div class="bilan-row"><div class="bilan-mod">${m.id}. ${m.title.substring(0,20)}...</div><div class="bilan-bar-wrap"><div class="bilan-bar" style="width:0%;background:#ccc"></div></div><div class="bilan-score" style="color:#999">—</div></div>`;
+    const pct2=Math.round(p.score/(p.total||3)*100);
+    const color=pct2===100?'#4caf50':pct2>=66?'#8bc34a':'#ff7043';
+    return `<div class="bilan-row"><div class="bilan-mod">${m.id}. ${m.title.substring(0,22)}</div><div class="bilan-bar-wrap"><div class="bilan-bar" style="width:${pct2}%;background:${color}"></div></div><div class="bilan-score" style="color:${color}">${p.score}/${p.total||3}</div></div>`;
+  }).join('');
+  const weakMods=MODS.slice(0,9).filter(m=>{const p=progress[m.id];return p&&p.score<(p.total||3);}).map(m=>m.title);
+  const bilanMsg=weakMods.length===0?'Tous les modules sont maîtrisés. Excellent travail !':`Points à consolider : ${weakMods.join(', ')}.`;
+
+  if(passed){
+    card.innerHTML=`
+      <div style="margin-bottom:13px"><img src="https://lgedroitetjustice.fr/wp-content/uploads/2025/05/cropped-cropped-LOGO-2-282x300.png" alt="KOOM" style="height:55px" onerror="this.style.display='none'"></div>
+      <div class="cert-badge">🎓</div>
+      <h1>Félicitations !</h1>
+      <p style="color:#555;margin:5px 0 9px;font-size:0.9rem">Vous êtes officiellement certifiée</p>
+      <div class="cert-name">${userName}</div>
+      <div class="cert-line"></div>
+      <p style="font-weight:700;font-size:0.94rem;color:var(--green);margin-bottom:7px">Bénévole KOOM certifiée — Niveau 1</p>
+      <div class="cert-score">Score final : <strong>${score}/25</strong> — ${pct} %</div>
+      <ul class="cert-items">
+        <li>✓ Accompagnement humain neutre vers les institutions</li>
+        <li>✓ 5 piliers de posture KOOM maîtrisés</li>
+        <li>✓ Gestion des réactions émotionnelles</li>
+        <li>✓ Codes WhatsApp de sécurité opérationnels</li>
+        <li>✓ Confidentialité absolue engagée</li>
+      </ul>
+      <div class="bilan-card" style="text-align:left;margin-bottom:18px">
+        <h3>Bilan détaillé par module</h3>
+        ${bilanRows}
+        <div class="bilan-msg">${bilanMsg}</div>
+      </div>
+      <a href="https://forms.gle/J9tPhfX4JpQP7iQs8" target="_blank" class="btn-charte">Signer ma charte d'engagement bénévole</a>
+      <p class="cert-sub">En signant la charte, vous confirmez votre engagement dans le dispositif KOOM.</p>`;
+  } else {
+    const weak=FQ.map((q,i)=>fqAnswers[i]!==q.ans?i+1:null).filter(Boolean);
+    card.innerHTML=`
+      <div class="cert-badge">📚</div>
+      <h1 style="color:#c62828">Pas encore certifiée</h1>
+      <div class="cert-name" style="font-size:1.4rem">${userName}</div>
+      <div class="cert-score">Score : <strong style="color:#c62828">${score}/25</strong> — ${pct} %<br><span style="font-size:0.8rem;color:#888">Minimum requis : 20/25 (80 %)</span></div>
+      <div class="info-box" style="margin:13px 0;text-align:left"><strong>Questions à revoir :</strong> ${weak.map(n=>'Q'+n).join(', ')}</div>
+      <div class="bilan-card" style="text-align:left;margin-bottom:16px">
+        <h3>Bilan par module</h3>${bilanRows}
+        <div class="bilan-msg">${bilanMsg}</div>
+      </div>
+      <button class="btn-retry" onclick="openFQ()">Repasser le quiz final</button>
+      <button class="btn-retry" onclick="showDashboard()" style="margin-top:8px;color:var(--dark);border-color:#ccc">Retour aux modules</button>`;
+  }
+  if(passed)setTimeout(()=>launchConfetti(),300);
+  showScreen('s-cert');
+}
+
+/* =============================
+   MODULE CONTENT BUILDERS
+   ============================= */
+function bMod1(){return `
+  <div class="scard">
+    <div class="chip">Théorie</div>
+    <h3>Pourquoi KOOM existe</h3>
+    <p>Les femmes victimes de violences vivent leurs démarches comme des moments très difficiles : incompréhension, honte, peur, isolement. Beaucoup <strong>renoncent</strong>.</p>
+    <p>KOOM répond à ce problème précis : un intermédiaire humain, neutre, rassurant, qui rend le parcours supportable.</p>
+    <div class="key-rule">« Tu n'es ni policière, ni avocate, ni psychologue. Tu es un pont humain entre la femme et les institutions. »</div>
+    <h3>Les 3 piliers — cliquez pour découvrir</h3>
+    <div class="reveal-hint">Cliquez sur chaque carte pour la retourner</div>
+    <div class="reveal-grid">
+      <div class="reveal-card"><div class="rc-icon">🤝</div><div class="rc-title">Humain</div><div class="rc-body">Présence calme, bienveillante et stable. La simple présence d'une personne neutre diminue le stress.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🤫</div><div class="rc-title">Discret</div><div class="rc-body">Tu ne prends pas la parole à sa place. Tu ne racontes pas son histoire. Tu respectes son autonomie.</div></div>
+      <div class="reveal-card"><div class="rc-icon">📋</div><div class="rc-title">Cadré</div><div class="rc-body">Le cadre (lieux, horaires, limites) protège la femme, la bénévole et l'association.</div></div>
+    </div>
+    <h3>Ce que KOOM n'est pas</h3>
+    <ul><li>Un service de conseil juridique</li><li>Une thérapie</li><li>Une assistance sociale complète</li><li>Un service de transport ou d'hébergement</li></ul>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation 1</div>
+    <div class="sit-ctx">Une nouvelle bénévole : « Si je ne donne pas de conseils, que je ne parle pas pour elle... à quoi je sers exactement ? »</div>
+    <div class="sit-q">Quelle réponse explique le mieux l'essence de KOOM ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) « Tu sers à la rassurer et à lui dire quoi faire. »</button>
+      <button class="sit-opt" data-correct="1">B) « Tu sers à la soutenir par ta présence. Tu n'es pas là pour prendre les décisions, mais pour qu'elle ne traverse pas ce moment seule. »</button>
+      <button class="sit-opt" data-correct="0">C) « Tu vérifies que les professionnels font bien leur travail. »</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. La présence neutre est le cœur de la mission KOOM.</div>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation 2</div>
+    <div class="sit-ctx">Dans le métro : « Dis-moi ce que je dois faire. Dis au policier ce qu'il doit écrire, je ne veux pas parler. »</div>
+    <div class="sit-q">Quelle réponse est la plus fidèle à KOOM ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) « D'accord, je parlerai pour toi. »</button>
+      <button class="sit-opt" data-correct="1">B) « Je ne peux pas parler à ta place, mais je reste avec toi. C'est toi qui sais ce que tu veux dire. »</button>
+      <button class="sit-opt" data-correct="0">C) « Tu dois absolument tout raconter dans les détails. »</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. Tu restes neutre, tu soutiens, tu redonnes le pouvoir à la femme.</div>
+  </div>`;}
+
+function qMod1(){return [
+  {q:"KOOM est avant tout :",opts:["A) Un dispositif de conseil juridique","B) Un service de transport","C) Un accompagnement humain et discret vers les institutions"],ans:2,expl:"KOOM = accompagnement humain et discret."},
+  {q:"La phrase qui décrit le mieux KOOM :",opts:["A) « Je fais les démarches à ta place. »","B) « Je suis là avec toi pendant tes démarches. »","C) « Je décide si tu dois porter plainte. »"],ans:1,expl:"KOOM = présence, pas substitution."},
+  {q:"L'une des raisons d'être de KOOM est :",opts:["A) Remplacer les professionnels","B) Juger si la femme dit la vérité","C) Réduire l'isolement et les renoncements"],ans:2,expl:"KOOM réduit l'isolement pour éviter les renoncements."}
+];}
+
+function bMod2(){return `
+  <div class="scard">
+    <div class="chip">Théorie</div>
+    <h3>Pourquoi un cadre strict ?</h3>
+    <p>Le cadre KOOM protège tout le monde : la femme (autonomie, sécurité), la bénévole (situations maîtrisées) et l'association (crédibilité juridique).</p>
+    <div class="key-rule">« Le cadre est votre meilleur allié, pas une contrainte. »</div>
+    <h3>Les 3 piliers du cadre — cliquez pour découvrir</h3>
+    <div class="reveal-hint">Cliquez sur chaque carte</div>
+    <div class="reveal-grid">
+      <div class="reveal-card"><div class="rc-icon">🏛️</div><div class="rc-title">Lieux officiels</div><div class="rc-body">Commissariat, hôpital, tribunal, avocat, structures sociales. Jamais le domicile privé.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🕐</div><div class="rc-title">Horaires de journée</div><div class="rc-body">Jusqu'à 18 h en principe. Pas de nuit ni de week-end sans coordination renforcée.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🙋</div><div class="rc-title">Demande de la femme</div><div class="rc-body">Directement ou via la coordinatrice. Respect de son choix, jamais d'imposition.</div></div>
+    </div>
+    <h3>Les lignes rouges — ne jamais franchir</h3>
+    <ul class="plist flist">
+      <li>Jamais de conseil juridique ou médical</li>
+      <li>Jamais laisser son contact personnel à la femme</li>
+      <li>Jamais transmettre des informations à des tiers</li>
+      <li>Jamais intervenir dans un conflit ou une décision</li>
+    </ul>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation 1</div>
+    <div class="sit-ctx">Après l'hôpital : « J'ai trop peur de rentrer seule chez moi. Tu peux venir avec moi ? »</div>
+    <div class="sit-q">Quelle réponse respecte le cadre KOOM tout en restant bienveillante ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) « Oui, bien sûr, je viens. »</button>
+      <button class="sit-opt" data-correct="1">B) « Je ne peux pas venir chez toi, ce n'est pas dans mon cadre. Parlons-en avec la coordinatrice, elle connaît des solutions. »</button>
+      <button class="sit-opt" data-correct="0">C) « Non, désolée, tu te débrouilles. »</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. Cadre rappelé avec douceur, solution proposée via l'association.</div>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation 2</div>
+    <div class="sit-ctx">La femme propose : « On peut y aller demain soir à 20 h ? J'ai trop peur aujourd'hui. »</div>
+    <div class="sit-q">Que répondez-vous ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) « Oui, pas de problème. »</button>
+      <button class="sit-opt" data-correct="1">B) « Je ne modifie pas le rendez-vous, et mon accompagnement se fait en journée. Parlons-en avec la coordinatrice ? »</button>
+      <button class="sit-opt" data-correct="0">C) « Non, tu dois y aller maintenant. »</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. Respect du cadre horaire et autonomie redonnée.</div>
+  </div>`;}
+
+function qMod2(){return [
+  {type:'tf',q:"La bénévole peut accompagner la femme à son domicile privé si elle en a la demande.",ans:'false',expl:"Jamais le domicile privé — lieux officiels uniquement."},
+  {type:'tf',q:"Le cadre strict de KOOM protège la femme, la bénévole ET l'association.",ans:'true',expl:"Le cadre protège les trois parties."},
+  {type:'tf',q:"La bénévole peut donner son numéro personnel à la femme pour la rassurer.",ans:'false',expl:"Jamais de contact personnel — tout passe par le cadre KOOM."}
+];}
+
+function bMod3(){return `
+  <div class="scard">
+    <div class="chip">Théorie</div>
+    <h3>Un rôle très précis</h3>
+    <p>La bénévole KOOM est un soutien humain neutre, présent pour un moment précis, sans prendre parti ni décider.</p>
+    <div class="key-rule">« Tu es comme un pilier stable à côté d'elle : elle peut s'appuyer sur toi. »</div>
+    <h3>Les 3 responsabilités — cliquez pour découvrir</h3>
+    <div class="reveal-hint">Cliquez sur chaque carte</div>
+    <div class="reveal-grid">
+      <div class="reveal-card"><div class="rc-icon">📋</div><div class="rc-title">Respecter le cadre</div><div class="rc-body">Lieux, horaires et limites définis au module 2. Tu ne fais que ce qui est prévu.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🛡️</div><div class="rc-title">Garantir la sécurité</div><div class="rc-body">Ta sécurité d'abord. Codes Jaune/Rouge. Ne jamais confronter un agresseur.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🤐</div><div class="rc-title">Confidentialité absolue</div><div class="rc-body">Rien de ce que tu vois ou entends ne sort de l'équipe KOOM. Jamais, même anonyme.</div></div>
+    </div>
+    <h3>Les 3 règles d'or</h3>
+    <ul class="plist">
+      <li>Neutralité : pas de jugement (« Pourquoi tu es restée ? » = interdit)</li>
+      <li>Non-influence : pas de conseil (« Tu devrais porter plainte » = interdit)</li>
+      <li>Confidentialité : ne rien raconter à personne en dehors de l'équipe</li>
+    </ul>
+    <div class="key-rule">Phrase à retenir : « C'est votre décision. Je suis là pour vous soutenir. »</div>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation 1</div>
+    <div class="sit-ctx">Sarah : « Tu penses que je dois porter plainte ? Dis-moi, s'il te plaît. »</div>
+    <div class="sit-q">Quelle réponse respecte la neutralité, la non-influence et le cadre ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) « Oui, absolument, tu dois le faire. »</button>
+      <button class="sit-opt" data-correct="1">B) « C'est votre décision. Je suis là pour vous soutenir, quel que soit votre choix. »</button>
+      <button class="sit-opt" data-correct="0">C) « Pourquoi tu hésites ? Raconte-moi tout. »</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. Cette phrase est universelle pour 80 % des questions personnelles.</div>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation 2</div>
+    <div class="sit-ctx">L'officier accepte votre présence en retrait lors de l'audition. Sarah vous le demande.</div>
+    <div class="sit-q">Quelle posture adoptez-vous pendant l'audition ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) Vous répondez aux questions pour elle si elle bloque.</button>
+      <button class="sit-opt" data-correct="1">B) Vous entrez, restez debout en retrait, silencieuse, sans intervenir verbalement.</button>
+      <button class="sit-opt" data-correct="0">C) Vous refusez d'entrer malgré sa demande.</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. En audition : témoin muet, pas avocate.</div>
+  </div>`;}
+
+function qMod3(){return [
+  {q:"La principale responsabilité de la bénévole KOOM est :",opts:["A) Donner des conseils juridiques","B) Respecter le cadre, garantir la sécurité, assurer la confidentialité","C) Décider à la place de la femme"],ans:1,expl:"Les 3 responsabilités = cadre + sécurité + confidentialité."},
+  {q:"Face à « Tu penses que je dois porter plainte ? » :",opts:["A) « C'est votre décision. Je suis là pour vous soutenir. »","B) « Oui, tu dois. »","C) « Peut-être, ça dépend... »"],ans:0,expl:"Neutralité absolue — phrase clé KOOM."},
+  {q:"En cas de pleurs, votre rôle est :",opts:["A) Poser des questions sur les faits","B) Dire « Sois forte. »","C) Offrir une présence calme et stable"],ans:2,expl:"Présence calme = pilier KOOM."}
+];}
+
+function bMod4(){return `
+  <div class="scard">
+    <div class="chip">Théorie</div>
+    <h3>La posture : votre principal outil</h3>
+    <p>La posture KOOM représente 95 % de votre efficacité. Votre présence corporelle agit directement sur le système nerveux de la femme via l'effet miroir neuronal.</p>
+    <div class="key-rule">« Ta posture parle plus fort que tes mots. Ta stabilité suffit. »</div>
+    <h3>Les 5 piliers — cliquez pour explorer</h3>
+    <div class="reveal-hint">Cliquez sur chaque pilier</div>
+    <div class="reveal-grid">
+      <div class="reveal-card"><div class="rc-icon">⚖️</div><div class="rc-title">Neutralité</div><div class="rc-body">Pas de jugement sur ses choix, sa vie, ses décisions. « Pourquoi tu es restée ? » = interdit.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🗻</div><div class="rc-title">Stabilité</div><div class="rc-body">Rester calme même si elle panique. Ralentir sa respiration : 4 sec inspirer, 6 sec expirer.</div></div>
+      <div class="reveal-card"><div class="rc-icon">👁️</div><div class="rc-title">Présence</div><div class="rc-body">À côté, disponible, sans envahir. Pas besoin de parler beaucoup — un regard suffit souvent.</div></div>
+      <div class="reveal-card"><div class="rc-icon">💬</div><div class="rc-title">Simplicité</div><div class="rc-body">Phrases courtes et claires. « Je suis là. » « On y va ensemble. » Moins de 10 mots.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🕰️</div><div class="rc-title">Rythme</div><div class="rc-body">Ne jamais presser. Respecter ses silences et son temps. Si elle est figée 2 minutes, on attend.</div></div>
+    </div>
+    <div class="key-rule">Mantra : « Mon calme est contagieux. »</div>
+  </div>
+  <div class="dd-card">
+    <div class="dd-label">Associez chaque phrase à son pilier</div>
+    <div class="dd-q">Faites glisser chaque phrase vers le pilier qui lui correspond.</div>
+    <div class="dd-cols">
+      <div class="dd-col src"><h4>Phrases à classer</h4>
+        <div class="dd-items" id="dd4-src">
+          <div class="dd-item" data-id="p1" draggable="true">« Je suis là avec vous. »</div>
+          <div class="dd-item" data-id="p2" draggable="true">Respiration 4/6 sec</div>
+          <div class="dd-item" data-id="p3" draggable="true">« Prenez le temps qu'il faut. »</div>
+          <div class="dd-item" data-id="p4" draggable="true">« C'est votre décision. »</div>
+        </div>
+      </div>
+      <div class="dd-col tgt"><h4>Piliers</h4>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div><div style="font-size:0.75rem;font-weight:700;color:#6a1b9a;margin-bottom:3px">Présence</div><div class="dd-zone" id="dz4-presence" data-zone="presence"></div></div>
+          <div><div style="font-size:0.75rem;font-weight:700;color:#6a1b9a;margin-bottom:3px">Stabilité</div><div class="dd-zone" id="dz4-stab" data-zone="stab"></div></div>
+          <div><div style="font-size:0.75rem;font-weight:700;color:#6a1b9a;margin-bottom:3px">Rythme</div><div class="dd-zone" id="dz4-rythme" data-zone="rythme"></div></div>
+          <div><div style="font-size:0.75rem;font-weight:700;color:#6a1b9a;margin-bottom:3px">Neutralité</div><div class="dd-zone" id="dz4-neutre" data-zone="neutre"></div></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-dd" onclick="checkDD(this.closest('.dd-card'),{'p1':'presence','p2':'stab','p3':'rythme','p4':'neutre'})">Vérifier</button>
+    <div class="dd-result"></div>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation 1</div>
+    <div class="sit-ctx">Sarah pleure silencieusement en salle d'attente. Les épaules tremblent, elle regarde le sol.</div>
+    <div class="sit-q">Quelle posture KOOM appliquez-vous immédiatement ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) Vous restez à votre place pour ne pas envahir son espace.</button>
+      <button class="sit-opt" data-correct="1">B) Vous vous déplacez doucement à côté d'elle, ralentissez votre respiration, et dites : « Je suis là avec vous. »</button>
+      <button class="sit-opt" data-correct="0">C) Vous lui tendez un mouchoir : « Pourquoi tu pleures ? »</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. Stabilité + Présence + Simplicité + Rythme.</div>
+  </div>`;}
+
+function qMod4(){return [
+  {q:"Quel pilier KOOM correspond à « rester calme même si elle panique » ?",opts:["A) Neutralité","B) Présence","C) Stabilité"],ans:2,expl:"Stabilité = rester calme quoi qu'il arrive."},
+  {q:"La position corporelle correcte est :",opts:["A) Face à elle pour capter son attention","B) À côté d'elle","C) Derrière elle"],ans:1,expl:"À côté — jamais en face, cela peut intimider."},
+  {q:"La phrase « Je suis là avec vous » illustre :",opts:["A) Seulement la Neutralité","B) Tous les 5 piliers","C) Seulement la Présence"],ans:1,expl:"Cette phrase synthétise l'ensemble des piliers."}
+];}
+
+function bMod5(){return `
+  <div class="scard">
+    <div class="chip">Théorie</div>
+    <h3>Réactions émotionnelles — normales et attendues</h3>
+    <p>3 réponses de survie normales face au stress extrême. Votre posture KOOM suffit pour <em>stabiliser</em> — pas guérir.</p>
+    <div class="key-rule">« Je ne résous pas le problème, je stabilise l'émotion du moment. »</div>
+    <h3>Les 3 techniques — cliquez pour apprendre</h3>
+    <div class="reveal-hint">Cliquez sur chaque technique</div>
+    <div class="reveal-grid">
+      <div class="reveal-card"><div class="rc-icon">😢</div><div class="rc-title">Les pleurs</div><div class="rc-body">① À côté (jamais face à face) — ② Ralentir sa respiration (4/6) — ③ « Je suis là avec vous. » Interdit : « Ne pleure pas. »</div></div>
+      <div class="reveal-card"><div class="rc-icon">😰</div><div class="rc-title">La panique</div><div class="rc-body">① Sa propre respiration d'abord — ② Se mettre à la hauteur — ③ « Regardez-moi. On respire ensemble. » Interdit : crier.</div></div>
+      <div class="reveal-card"><div class="rc-icon">😶</div><div class="rc-title">Le freeze</div><div class="rc-body">① Présence silencieuse — ② « Prenez votre temps. » — ③ Attendre. Si + 5 min → code Jaune. Interdit : secouer.</div></div>
+    </div>
+  </div>
+  <div class="order-card">
+    <div class="order-label">Remettez dans l'ordre</div>
+    <div class="order-q">Quel est le bon protocole face à une panique ? Glissez les étapes dans le bon ordre.</div>
+    <div class="order-list" id="ol5">
+      <div class="order-item" data-order="2" draggable="true"><div class="num">?</div>Se mettre à la hauteur de la personne</div>
+      <div class="order-item" data-order="4" draggable="true"><div class="num">?</div>Guider : « Inspirez 4... expirez 6... »</div>
+      <div class="order-item" data-order="1" draggable="true"><div class="num">?</div>Ralentir sa propre respiration en premier</div>
+      <div class="order-item" data-order="3" draggable="true"><div class="num">?</div>Contact visuel doux : « Regardez-moi. »</div>
+    </div>
+    <button class="btn-order" onclick="checkOrder(this,['1','2','3','4'])">Vérifier l'ordre</button>
+    <div class="order-fb"></div>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation</div>
+    <div class="sit-ctx">Sarah hyperventile : « Je panique, je vais m'évanouir, je ne peux pas entrer ! »</div>
+    <div class="sit-q">Quelle intervention immédiate ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) « Respirez ! Calmez-vous ! »</button>
+      <button class="sit-opt" data-correct="1">B) Vous vous asseyez à sa hauteur, respirez lentement de façon visible : « Regardez-moi. On respire ensemble. »</button>
+      <button class="sit-opt" data-correct="0">C) Vous la secouez légèrement : « Réveille-toi. »</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. Protocole de respiration KOOM. Après 5 cycles, elle se stabilise.</div>
+  </div>`;}
+
+function qMod5(){return [
+  {type:'tf',q:"Les pleurs sont une réaction anormale qui doit être stoppée rapidement.",ans:'false',expl:"Les pleurs sont sains — ils évacuent le stress."},
+  {type:'tf',q:"Pour guider la respiration en cas de panique, le rythme est : 4 sec inspirer, 6 sec expirer.",ans:'true',expl:"4/6 sec = protocole KOOM officiel."},
+  {type:'tf',q:"En cas de freeze dépassant 5 minutes, la bénévole envoie le code Jaune.",ans:'true',expl:"Freeze > 5 min = signal d'alerte à la coordinatrice."}
+];}
+
+function bMod6(){return `
+  <div class="scard">
+    <div class="chip">Théorie</div>
+    <h3>Pourquoi les mots comptent autant</h3>
+    <p>En état de stress, le cerveau est hyper-sensible aux mots. Une phrase maladroite peut déclencher plus de panique qu'elle n'en apaise.</p>
+    <div class="key-rule">« Parler peu, parler juste. Une bonne phrase vaut dix mauvaises. »</div>
+    <h3>Les 5 phrases KOOM — apprenez-les par cœur</h3>
+    <ul class="plist">
+      <li>« Je suis là avec vous. »</li>
+      <li>« On avance doucement. »</li>
+      <li>« Prenez le temps qu'il faut. »</li>
+      <li>« C'est votre décision. »</li>
+      <li>« Je reste juste à côté. »</li>
+    </ul>
+    <h3>Les 5 phrases à ne jamais prononcer</h3>
+    <ul class="plist flist">
+      <li>« Calme-toi ! » → aggrave la panique</li>
+      <li>« Tu dois être forte. » → impossible en état de trauma</li>
+      <li>« Ne t'inquiète pas. » → minimise sa réalité</li>
+      <li>« Pourquoi tu es restée ? » → culpabilise</li>
+      <li>« Tu devrais porter plainte. » → influence</li>
+    </ul>
+  </div>
+  <div class="dd-card">
+    <div class="dd-label">Classez ces phrases</div>
+    <div class="dd-q">Faites glisser chaque phrase dans la bonne colonne.</div>
+    <div class="dd-cols">
+      <div class="dd-col src"><h4>À classer</h4>
+        <div class="dd-items" id="dd6-src">
+          <div class="dd-item" data-id="f1" draggable="true">« Je suis là avec vous. »</div>
+          <div class="dd-item" data-id="f2" draggable="true">« Calme-toi ! »</div>
+          <div class="dd-item" data-id="f3" draggable="true">« C'est votre décision. »</div>
+          <div class="dd-item" data-id="f4" draggable="true">« Pourquoi tu es restée ? »</div>
+        </div>
+      </div>
+      <div class="dd-col tgt"><h4>Catégories</h4>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div><div style="font-size:0.75rem;font-weight:700;color:#2d7a3a;margin-bottom:3px">Phrase KOOM autorisée</div><div class="dd-zone" id="dz6-ok" data-zone="ok"></div></div>
+          <div><div style="font-size:0.75rem;font-weight:700;color:#c62828;margin-bottom:3px">Phrase interdite</div><div class="dd-zone" id="dz6-nok" data-zone="nok"></div></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-dd" onclick="checkDD(this.closest('.dd-card'),{'f1':'ok','f2':'nok','f3':'ok','f4':'nok'})">Vérifier</button>
+    <div class="dd-result"></div>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation</div>
+    <div class="sit-ctx">La femme : « Tu penses que je dois rester avec mes enfants chez lui ou partir ? »</div>
+    <div class="sit-q">Quelle réponse est conforme à KOOM ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) « Tu dois partir immédiatement ! »</button>
+      <button class="sit-opt" data-correct="1">B) « C'est votre décision. Je suis là pour vous accompagner aujourd'hui, quel que soit votre choix. »</button>
+      <button class="sit-opt" data-correct="0">C) « Pourquoi tu hésites encore ? »</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. Neutralité parfaite et présence.</div>
+  </div>`;}
+
+function qMod6(){return [
+  {q:"Parmi ces phrases, laquelle est conforme à KOOM ?",opts:["A) « Calme-toi. »","B) « Tu dois être forte. »","C) « Je suis là avec vous. »"],ans:2,expl:"« Je suis là » = présence, courte, non jugeante."},
+  {q:"« Pourquoi tu n'es pas partie avant ? » respecte :",opts:["A) Aucun pilier KOOM","B) La neutralité KOOM","C) La simplicité KOOM"],ans:0,expl:"Question culpabilisante, totalement interdite."},
+  {q:"Nombre de mots maximum pour une phrase KOOM :",opts:["A) 20 mots","B) Moins de 10 mots","C) 15 mots"],ans:1,expl:"Les phrases courtes sont plus efficaces en situation de stress."}
+];}
+
+function bMod7(){return `
+  <div class="scard">
+    <div class="chip">Théorie</div>
+    <h3>Des protocoles spécifiques par lieu</h3>
+    <div class="key-rule">Règle commune : signalez toujours votre arrivée (Vert) et votre départ (Orange) à la coordinatrice.</div>
+    <table>
+      <tr><th>Lieu</th><th>Où rester</th><th>Spécificités</th></tr>
+      <tr><td>Commissariat</td><td>Salle d'attente</td><td>Audition : femme demande + officier accepte → présence silencieuse</td></tr>
+      <tr><td>Hôpital</td><td>Salle d'attente publique</td><td>Jamais en salle d'examen</td></tr>
+      <tr><td>Avocat / Tribunal</td><td>Salle d'attente</td><td>Jamais dans le bureau (secret professionnel)</td></tr>
+      <tr><td>Structure sociale</td><td>À proximité</td><td>Ne parlez pas à sa place</td></tr>
+    </table>
+    <div class="key-rule">Présentation type : « Je suis bénévole KOOM, j'accompagne Madame pour son rendez-vous. »</div>
+  </div>
+  <div class="order-card">
+    <div class="order-label">Remettez dans l'ordre</div>
+    <div class="order-q">Quel est le bon déroulement d'une mission au commissariat ?</div>
+    <div class="order-list" id="ol7">
+      <div class="order-item" data-order="3" draggable="true"><div class="num">?</div>Entrer en audition si la femme le demande et l'officier accepte</div>
+      <div class="order-item" data-order="1" draggable="true"><div class="num">?</div>Envoyer le code Vert à la coordinatrice</div>
+      <div class="order-item" data-order="4" draggable="true"><div class="num">?</div>Envoyer le code Orange à la fin de la mission</div>
+      <div class="order-item" data-order="2" draggable="true"><div class="num">?</div>Attendre en salle d'attente publique</div>
+    </div>
+    <button class="btn-order" onclick="checkOrder(this,['1','2','3','4'])">Vérifier l'ordre</button>
+    <div class="order-fb"></div>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation</div>
+    <div class="sit-ctx">À l'hôpital, l'infirmière propose que vous entriez en salle d'examen. La femme hésite.</div>
+    <div class="sit-q">Que répondez-vous ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) « Oui, je viens vérifier l'examen. »</button>
+      <button class="sit-opt" data-correct="1">B) « Je préfère attendre en salle d'attente, c'est mon cadre. Madame, c'est votre décision. »</button>
+      <button class="sit-opt" data-correct="0">C) « Bien sûr que je viens, elle en a besoin. »</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. Cadre rappelé et décision redonnée à la femme.</div>
+  </div>`;}
+
+function qMod7(){return [
+  {type:'tf',q:"Au commissariat, la bénévole peut entrer en audition si la femme le demande ET si l'officier accepte.",ans:'true',expl:"Double autorisation obligatoire."},
+  {type:'tf',q:"À l'hôpital, la bénévole peut entrer en salle d'examen si la femme le souhaite.",ans:'false',expl:"Jamais en salle d'examen — salle d'attente uniquement."},
+  {type:'tf',q:"Chez l'avocat, la bénévole peut participer à l'entretien si elle reste silencieuse.",ans:'false',expl:"Secret professionnel strict — salle d'attente uniquement."}
+];}
+
+function bMod8(){return `
+  <div class="scard">
+    <div class="chip">Théorie</div>
+    <h3>Pourquoi les codes sont indispensables</h3>
+    <p>Les codes WhatsApp permettent à la coordinatrice de suivre votre localisation, d'anticiper les problèmes et d'intervenir rapidement. Ils ne sont pas optionnels.</p>
+    <div class="key-rule">« Un code = un emoji. Discret, rapide, efficace. »</div>
+    <h3>Les 4 codes — cliquez pour mémoriser</h3>
+    <div class="reveal-hint">Cliquez sur chaque code</div>
+    <div class="reveal-grid">
+      <div class="reveal-card"><div class="rc-icon">🟢</div><div class="rc-title">VERT</div><div class="rc-body">Arrivée sur place — tout calme. À envoyer dès la présentation à l'accueil. Un emoji suffit.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🟡</div><div class="rc-title">JAUNE</div><div class="rc-body">Tension, attention requise, problème non urgent. Attente trop longue, femme très agitée.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🔴</div><div class="rc-title">ROUGE</div><div class="rc-body">Danger immédiat = APPEL TÉLÉPHONIQUE. Agresseur présent, menace physique. Jamais un SMS.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🟠</div><div class="rc-title">ORANGE</div><div class="rc-body">Fin de mission — tout s'est bien passé. À envoyer après avoir raccompagné la femme à un point sûr.</div></div>
+    </div>
+    <div class="info-box">Code Rouge = appel téléphonique immédiat. Jamais un simple message.</div>
+    <p style="text-align:center;font-weight:700;color:var(--green);padding:10px 0">🟢 → (🟡) → 🟠</p>
+  </div>
+  <div class="dd-card">
+    <div class="dd-label">Associez le code à sa signification</div>
+    <div class="dd-q">Faites glisser chaque code vers sa description.</div>
+    <div class="dd-cols">
+      <div class="dd-col src"><h4>Codes</h4>
+        <div class="dd-items" id="dd8-src">
+          <div class="dd-item" data-id="c1" draggable="true">🟢 VERT</div>
+          <div class="dd-item" data-id="c2" draggable="true">🔴 ROUGE</div>
+          <div class="dd-item" data-id="c3" draggable="true">🟠 ORANGE</div>
+        </div>
+      </div>
+      <div class="dd-col tgt"><h4>Significations</h4>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div><div style="font-size:0.73rem;font-weight:700;color:#6a1b9a;margin-bottom:3px">Fin de mission</div><div class="dd-zone" id="dz8-fin" data-zone="fin"></div></div>
+          <div><div style="font-size:0.73rem;font-weight:700;color:#6a1b9a;margin-bottom:3px">Danger immédiat</div><div class="dd-zone" id="dz8-danger" data-zone="danger"></div></div>
+          <div><div style="font-size:0.73rem;font-weight:700;color:#6a1b9a;margin-bottom:3px">Arrivée sur place</div><div class="dd-zone" id="dz8-arrivee" data-zone="arrivee"></div></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-dd" onclick="checkDD(this.closest('.dd-card'),{'c1':'arrivee','c2':'danger','c3':'fin'})">Vérifier</button>
+    <div class="dd-result"></div>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation</div>
+    <div class="sit-ctx">L'ex-conjoint de Sarah entre dans la salle d'attente de façon menaçante.</div>
+    <div class="sit-q">Quelle action effectuez-vous dans les 10 secondes ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) Vous lui faites face : « Reculez ! »</button>
+      <button class="sit-opt" data-correct="1">B) Vous vous éloignez discrètement avec Sarah, puis appelez la coordinatrice : « Code Rouge. Commissariat X. Ex-conjoint agressif. »</button>
+      <button class="sit-opt" data-correct="0">C) Vous envoyez un message : « 🔴 danger ».</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. Sécurité immédiate + appel (pas SMS). Jamais confronter l'agresseur.</div>
+  </div>`;}
+
+function qMod8(){return [
+  {q:"Le code correspondant à « arrivée sur place, tout calme » :",opts:["A) 🟠 Orange","B) 🟡 Jaune","C) 🟢 Vert"],ans:2,expl:"Vert = arrivée calme sur place."},
+  {q:"En cas de danger immédiat, la bénévole :",opts:["A) Envoie un message « Rouge »","B) Appelle immédiatement la coordinatrice","C) Envoie d'abord un message, puis appelle"],ans:1,expl:"Code Rouge = appel téléphonique, jamais un SMS."},
+  {q:"Le dernier code envoyé à l'issue d'une mission est :",opts:["A) 🟢 Vert","B) 🟡 Jaune","C) 🟠 Orange"],ans:2,expl:"Orange = mission terminée, tout s'est bien passé."}
+];}
+
+function bMod9(){return `
+  <div class="scard">
+    <div class="chip">Théorie</div>
+    <h3>Pourquoi la confidentialité est absolue</h3>
+    <div class="reveal-hint">Cliquez pour comprendre les enjeux</div>
+    <div class="reveal-grid">
+      <div class="reveal-card"><div class="rc-icon">👩</div><div class="rc-title">La femme</div><div class="rc-body">Si son histoire sort : risque de stigmatisation, moqueries, représailles de l'agresseur. Ses démarches peuvent être compromises.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🙋‍♀️</div><div class="rc-title">La bénévole</div><div class="rc-body">Révéler des informations confidentielles = faute grave. Risque pénal réel. Même « sans nom », c'est interdit.</div></div>
+      <div class="reveal-card"><div class="rc-icon">🏢</div><div class="rc-title">L'association</div><div class="rc-body">Si les institutions entendent « les bénévoles parlent trop », fin de la crédibilité et des partenariats.</div></div>
+    </div>
+    <div class="key-rule">« Zéro détail, même positif. Même anonyme. »</div>
+    <h3>Qu'est-ce qui est confidentiel ? Tout.</h3>
+    <ul><li>Nom, âge, origine</li><li>Détails des violences (même vagues)</li><li>Ce qu'elle dit aux professionnels</li><li>Le fait qu'elle ait porté plainte ou non</li><li>Le lieu et l'heure</li></ul>
+    <h3>Avec qui peut-on échanger ?</h3>
+    <ul class="plist"><li>La coordinatrice (retour de mission uniquement)</li><li>L'équipe KOOM (débriefing anonymisé)</li></ul>
+    <ul class="plist flist"><li>Jamais : famille, amis, collègues, réseaux sociaux</li></ul>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation 1</div>
+    <div class="sit-ctx">Votre meilleure amie : « Raconte ! Comment s'est passée ta mission ? Elle a porté plainte ? »</div>
+    <div class="sit-q">Quelle réponse est conforme à KOOM ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) « C'était intense ! Elle pleurait beaucoup, mais elle a fini par porter plainte. »</button>
+      <button class="sit-opt" data-correct="1">B) « Je ne peux rien te dire, c'est totalement confidentiel. Mais j'ai pu l'accompagner, c'est l'essentiel. »</button>
+      <button class="sit-opt" data-correct="0">C) « C'est secret, mais elle a eu du courage, elle a tout raconté. »</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. Blocage total. Aucun détail, même positif.</div>
+  </div>
+  <div class="sit-card">
+    <div class="sit-lbl">Situation 2</div>
+    <div class="sit-ctx">Un collègue : « Raconte une anecdote, sans donner de nom ! »</div>
+    <div class="sit-q">Que répondez-vous ?</div>
+    <div class="sit-opts">
+      <button class="sit-opt" data-correct="0">A) « Hier, une femme m'a raconté des choses horribles... » (sans nom)</button>
+      <button class="sit-opt" data-correct="1">B) « Désolée, confidentialité absolue. Mais c'est vraiment enrichissant. »</button>
+      <button class="sit-opt" data-correct="0">C) « En gros, on les aide à porter plainte... »</button>
+    </div>
+    <div class="sit-fb ok">Bonne réponse : B. L'anonymat ne suffit pas — blocage total sans exception.</div>
+  </div>`;}
+
+function qMod9(){return [
+  {q:"La confidentialité KOOM protège :",opts:["A) Uniquement la femme","B) La femme, la bénévole et l'association","C) Uniquement l'association"],ans:1,expl:"Confidentialité = protection à trois niveaux."},
+  {q:"Peut-on raconter une situation en l'anonymisant ?",opts:["A) Oui, si la personne n'est pas identifiable","B) Oui, si c'est pour sensibiliser","C) Non, jamais aucun détail"],ans:2,expl:"L'anonymat ne suffit pas."},
+  {q:"Avec qui peut-on partager le retour d'une mission ?",opts:["A) La famille proche","B) La coordinatrice uniquement","C) Les amis bénévoles d'autres associations"],ans:1,expl:"Uniquement la coordinatrice dans le cadre prévu."}
+];}
+
+function bMod10(){return `
+  <div class="scard">
+    <div class="chip">Synthèse finale</div>
+    <h3>KOOM en une phrase</h3>
+    <div class="key-rule" style="font-size:1rem">Accompagnement humain et discret des femmes victimes vers les institutions officielles, par une présence neutre et stable.</div>
+    <h3>Les 3 fondamentaux à ne jamais oublier</h3>
+    <ul class="plist">
+      <li>Cadre strict : lieux publics, horaires de journée, protocoles par lieu</li>
+      <li>Posture KOOM : Neutralité, Stabilité, Présence, Simplicité, Rythme</li>
+      <li>Confidentialité absolue et codes WhatsApp</li>
+    </ul>
+    <h3>Les 5 phrases KOOM par cœur</h3>
+    <ul class="plist">
+      <li>« Je suis là avec vous. »</li>
+      <li>« On avance doucement. »</li>
+      <li>« Prenez le temps qu'il faut. »</li>
+      <li>« C'est votre décision. »</li>
+      <li>« Je ne peux rien dire, c'est confidentiel. »</li>
+    </ul>
+    <h3>Les 4 codes WhatsApp</h3>
+    <div class="code-list">
+      <div class="ci vert"><div class="ce">🟢</div><div class="cn">VERT</div><div class="cd">Arrivée</div></div>
+      <div class="ci jaune"><div class="ce">🟡</div><div class="cn">JAUNE</div><div class="cd">Attention</div></div>
+      <div class="ci rouge"><div class="ce">🔴</div><div class="cn">ROUGE</div><div class="cd">Appel immédiat</div></div>
+      <div class="ci orange"><div class="ce">🟠</div><div class="cn">ORANGE</div><div class="cd">Fin de mission</div></div>
+    </div>
+    <div class="key-rule">Vous avez terminé les 10 modules. Vous êtes prête pour le quiz officiel de certification.</div>
+  </div>`;}
+</script>
+</body>
+</html>
